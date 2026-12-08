@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex,nofollow">
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free PDF Editor Online – Edit Text, Sign & Whiteout | TheMaxTool</title>
+<meta name="description" content="Edit PDF text online free. Click any text to edit, add signature, whiteout or highlight. No upload, no signup, works in your browser.">
+<link rel="canonical" href="https://themaxtool.com/pdf-editor.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Free PDF Editor Online – Edit Text, Sign & Whiteout">
+<meta property="og:description" content="Edit PDF text, add signature, whiteout and highlight in your browser. Free, private, no signup.">
+<meta property="og:url" content="https://themaxtool.com/pdf-editor.html">
+<meta property="og:image" content="https://themaxtool.com/logo.svg">
+<link rel="icon" type="image/svg+xml" href="/themaxtool-preview/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"SoftwareApplication","name":"TheMaxTool PDF Editor","applicationCategory":"BusinessApplication","operatingSystem":"Any","url":"https://themaxtool.com/pdf-editor.html","offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}},
+{"@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is this PDF editor really free?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is available without an account. Processing capacity depends on your browser, device memory and PDF size."}},
+{"@type":"Question","name":"Are my PDF files uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Editing runs inside your browser, so your file stays on your device."}},
+{"@type":"Question","name":"Can I add my signature to a PDF?","acceptedAnswer":{"@type":"Answer","text":"Yes. Use Add Sign / Image, upload a picture of your signature, then drag and resize it."}},
+{"@type":"Question","name":"Does it work on a phone?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can tap text to edit it and drag items using the move handle."}}]}]}
+</script>
+<script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+  :root{--bg:#f1f5f9;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#cbd5e1;--blue:#4f46e5;--violet:#7c3aed;--green:#059669}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;min-height:100vh}
+  header{background:#fff;border-bottom:1px solid var(--line);padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:900;text-decoration:none;color:var(--ink);letter-spacing:-0.6px}
+  .logo span{color:var(--blue)}
+  .badge{background:#dcfce7;color:#15803d;font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px}
+  .toolbar{background:#fff;border-bottom:1px solid var(--line);padding:10px 18px;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:30;box-shadow:0 4px 12px rgba(15,23,42,.05)}
+  .tbtn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:8px 13px;border-radius:9px;font-weight:650;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s}
+  .tbtn:hover{border-color:var(--blue);background:#eef2ff}
+  .tbtn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+  .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+  .ctrl-group{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--muted)}
+  .ctrl-group input[type=number]{width:58px;padding:6px;border:1px solid var(--line);border-radius:7px}
+  .ctrl-group input[type=color]{width:32px;height:32px;border:1px solid var(--line);border-radius:7px;padding:2px;cursor:pointer}
+  .save-btn{background:linear-gradient(135deg,var(--green),#10b981);color:#fff;border:none;padding:9px 18px;border-radius:9px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(5,150,105,.25)}
+  .save-btn:hover{opacity:.94}
+  .upload-wrap{max-width:620px;margin:60px auto;background:#fff;border:2px dashed #94a3b8;border-radius:20px;padding:48px 24px;text-align:center;box-shadow:0 12px 32px rgba(15,23,42,.06)}
+  .upload-btn{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border:none;padding:14px 28px;border-radius:12px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px}
+  .stage-wrap{flex:1;overflow:auto;padding:24px 16px;display:flex;flex-direction:column;align-items:center}
+  .page-stage{position:relative;background:#fff;box-shadow:0 14px 36px rgba(15,23,42,.15);border:1px solid #cbd5e1;user-select:none;cursor:text}
+  canvas#pdfCanvas{display:block}
+  .text-detect-layer,.overlay-layer{position:absolute;inset:0;overflow:hidden}
+  .overlay-layer{pointer-events:none}
+  .pdf-detected{position:absolute;border:1px dashed rgba(79,70,229,0.28);border-radius:3px;cursor:text;transition:.12s;background:transparent}
+  .pdf-detected:hover{border-color:#4f46e5;background:rgba(79,70,229,0.10)}
+  .el-item{position:absolute;cursor:move;border:1.5px dashed transparent;padding:1px 3px;line-height:1.15;pointer-events:auto}
+  .el-item.el-whiteout,.el-item.el-highlight,.el-item.el-img{touch-action:none}
+  .el-item:hover,.el-item.selected{border-color:var(--blue);background:rgba(79,70,229,.06)}
+  .el-item.replaced-text{background:#ffffff;box-shadow:0 0 0 2px #ffffff}
+  .el-text{outline:none;min-width:24px;white-space:pre-wrap;font-family:Helvetica,Arial,sans-serif;font-weight:500;cursor:text;user-select:text;-webkit-user-select:text}
+  .el-del{position:absolute;top:-11px;right:-11px;width:22px;height:22px;border-radius:50%;background:#ef4444;color:#fff;border:none;font-size:12px;font-weight:800;display:none;place-items:center;cursor:pointer;z-index:5}
+  .move-handle{position:absolute;top:-11px;left:-11px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;display:none;place-items:center;cursor:move;z-index:5;touch-action:none;user-select:none}
+  .el-item:hover .el-del,.el-item.selected .el-del,.el-item:hover .move-handle,.el-item.selected .move-handle{display:grid}
+  .el-whiteout{background:#ffffff;border:1px solid #cbd5e1}
+  .el-highlight{background:rgba(250,204,21,0.42)}
+  .el-img img{width:100%;height:100%;object-fit:contain;pointer-events:none;display:block}
+  .resize-handle{position:absolute;right:-8px;bottom:-8px;width:18px;height:18px;background:var(--blue);border-radius:50%;cursor:nwse-resize;display:none;touch-action:none}
+  .el-item:hover .resize-handle,.el-item.selected .resize-handle{display:block}
+  .hint-bar{background:#eef2ff;color:var(--blue);font-size:12px;font-weight:600;padding:7px 15px;border-radius:99px;margin-bottom:14px;text-align:center}
+  .hidden{display:none!important}
+  .seo{max-width:760px;margin:30px auto;padding:0 16px;line-height:1.7}
+  .seo h2{font-size:20px;margin:26px 0 8px}
+  .seo h3{font-size:15px;margin:16px 0 4px}
+  .seo p,.seo li{color:#334155}
+  footer{background:#fff;border-top:1px solid var(--line);padding:16px 20px;text-align:center;font-size:12px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="logo" href="/themaxtool-preview/"><img src="/themaxtool-preview/logo.svg" width="32" height="32" style="border-radius:8px" alt="TheMaxTool logo">TheMax<span>Tool</span></a>
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="badge">✓ BROWSER-BASED • CLICK TEXT TO EDIT</span>
+    <a href="/themaxtool-preview/" class="tbtn" style="text-decoration:none">← All Tools</a>
+  </div>
+</header>
+
+<div class="toolbar hidden" id="toolbar">
+  <button class="tbtn active" data-mode="text" id="btnText"><span>T</span> Edit / Add Text</button>
+  <button class="tbtn" id="btnSign"><span>✍️</span> Add Sign / Image</button>
+  <input type="file" id="signInput" accept="image/*" class="hidden">
+  <button class="tbtn" data-mode="whiteout" id="btnWhite"><span>⬜</span> Whiteout</button>
+  <button class="tbtn" data-mode="highlight" id="btnHigh"><span>🖍️</span> Highlight</button>
+  <div class="sep"></div>
+  <label class="ctrl-group">Size <input type="number" id="fontSize" value="15" min="8" max="72"></label>
+  <label class="ctrl-group">Color <input type="color" id="fontColor" value="#111827"></label>
+  <div class="sep"></div>
+  <button class="tbtn" id="prevPage">◀</button>
+  <span style="font-weight:700;font-size:13px" id="pageIndicator">Page 1 / 1</span>
+  <button class="tbtn" id="nextPage">▶</button>
+  <div class="sep"></div>
+  <button class="save-btn" id="applySaveBtn">✓ Apply Changes &amp; Download PDF</button>
+</div>
+
+<div class="upload-wrap" id="uploadBox">
+  <div style="font-size:44px;margin-bottom:10px">📄</div>
+  <h1 style="margin:0 0 8px;font-size:26px">Free Online PDF Editor</h1>
+  <p style="color:var(--muted);margin:0 auto;max-width:460px">Click directly on <b>existing PDF text</b> to edit or delete it, add new text, insert your signature or stamp, and whiteout mistakes. 100% free &amp; private.</p>
+  <input type="file" id="pdfUpload" accept="application/pdf" class="hidden">
+  <button class="upload-btn" onclick="document.getElementById('pdfUpload').click()">Choose PDF File</button>
+  <div style="margin-top:16px;font-size:12px;color:var(--muted)">🔒 Private &amp; Secure • Files never leave your device</div>
+</div>
+
+<div class="stage-wrap hidden" id="editorStage">
+  <div class="hint-bar" id="modeHint">💡 <b>Tip:</b> Click on any <b>existing text</b> inside the PDF to edit it directly, or click empty space to add new text.</div>
+  <div class="page-stage" id="pageStage">
+    <canvas id="pdfCanvas"></canvas>
+    <div class="text-detect-layer" id="textDetectLayer"></div>
+    <div class="overlay-layer" id="overlayLayer"></div>
+  </div>
+</div>
+
+<section class="seo" id="seoContent">
+  <h2>How to edit a PDF online</h2>
+  <ol>
+    <li>Click <b>Choose PDF File</b> and select your PDF.</li>
+    <li>Click any existing text to edit it, or click empty space to add new text.</li>
+    <li>Use Whiteout, Highlight or Add Sign / Image as needed.</li>
+    <li>Press <b>Apply Changes &amp; Download PDF</b> to save your edited file.</li>
+  </ol>
+
+  <h2>Frequently asked questions</h2>
+  <h3>Is this PDF editor really free?</h3>
+  <p>Yes. यह बिना अकाउंट के उपलब्ध है। Processing क्षमता आपके browser, device memory और PDF के size पर निर्भर करती है।</p>
+  <h3>Are my PDF files uploaded to a server?</h3>
+  <p>No. Editing runs inside your browser, so your file stays on your device.</p>
+  <h3>Can I add my signature to a PDF?</h3>
+  <p>Yes. Use Add Sign / Image, upload a picture of your signature, then drag and resize it.</p>
+  <h3>Does it work on a phone?</h3>
+  <p>Yes. Tap text to edit it and drag items using the blue move handle.</p>
+
+  <h2>More free tools</h2>
+  <p><a href="/themaxtool-preview/" style="color:var(--blue)">See all free tools</a></p>
+  <!-- Yahan apne dusre tool pages ke asli links jodo, jaise: <a href="/themaxtool-preview/image-compressor.html">Image Compressor</a> -->
+</section>
+
+<footer>© <span id="yr"></span> TheMaxTool • Free Browser PDF Editor • <a href="/themaxtool-preview/privacy.html" style="color:var(--blue)">Privacy Policy</a></footer>
+
+<script>
+document.getElementById('yr').textContent = new Date().getFullYear();
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+let rawPdfBytes = null, pdfJsDoc = null, currentPage = 1, totalPages = 1, scale = 1.4;
+let mode = 'text', items = [], selectedId = null, detectedBlocks = [];
+const pageDims = {};
+
+const pdfUpload = document.getElementById('pdfUpload');
+const canvas = document.getElementById('pdfCanvas');
+const ctx = canvas.getContext('2d');
+const stage = document.getElementById('pageStage');
+const detectLayer = document.getElementById('textDetectLayer');
+const overlay = document.getElementById('overlayLayer');
+
+function select(id) {
+  selectedId = id;
+  overlay.querySelectorAll('.el-item').forEach(n => n.classList.toggle('selected', Number(n.dataset.id) === id));
+}
+
+// Mode switching
+document.querySelectorAll('[data-mode]').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+    detectLayer.style.pointerEvents = mode === 'text' ? 'auto' : 'none';
+    const hints = {
+      text: '💡 <b>Edit / Add Text:</b> Click any existing text box on the PDF to edit it, or click empty area to write new text.',
+      whiteout: '💡 <b>Whiteout:</b> Click anywhere on the page to place a white cover box, then drag its corner to resize.',
+      highlight: '💡 <b>Highlight:</b> Click anywhere on the page to place a yellow highlight bar, then drag its corner to resize.'
+    };
+    document.getElementById('modeHint').innerHTML = hints[mode];
+  };
+});
+
+// Add Signature / Image
+document.getElementById('btnSign').onclick = () => document.getElementById('signInput').click();
+document.getElementById('signInput').onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const id = Date.now();
+    items.push({ id, page: currentPage, type: 'image', x: 80, y: 100, w: 150, h: 65, dataUrl: r.result, mime: f.type });
+    selectedId = id;
+    renderOverlay();
+  };
+  r.readAsDataURL(f);
+  e.target.value = '';
+};
+
+// Load PDF
+pdfUpload.onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try {
+    rawPdfBytes = await file.arrayBuffer();
+    pdfJsDoc = await pdfjsLib.getDocument({ data: rawPdfBytes.slice(0) }).promise;
+  } catch (err) {
+    alert('Could not open this PDF. It may be password protected or damaged.');
+    return;
+  }
+  totalPages = pdfJsDoc.numPages;
+  currentPage = 1; items = [];
+  document.getElementById('uploadBox').classList.add('hidden');
+  document.getElementById('toolbar').classList.remove('hidden');
+  document.getElementById('editorStage').classList.remove('hidden');
+  renderPage();
+};
+
+async function renderPage() {
+  const page = await pdfJsDoc.getPage(currentPage);
+  const base = page.getViewport({ scale: 1 });
+  const avail = Math.max(280, window.innerWidth - 32);
+  scale = Math.min(1.4, avail / base.width);
+  const viewport = page.getViewport({ scale });
+  canvas.width = viewport.width;
+  canvas.height = viewport.height;
+  pageDims[currentPage] = { w: viewport.width, h: viewport.height };
+  stage.style.width = viewport.width + 'px';
+  stage.style.height = viewport.height + 'px';
+  document.getElementById('pageIndicator').textContent = `Page ${currentPage} / ${totalPages}`;
+
+  await page.render({ canvasContext: ctx, viewport }).promise;
+  await extractClickableText(page, viewport);
+  renderOverlay();
+}
+
+// Extract existing text positions so the user can click and edit any line
+async function extractClickableText(page, viewport) {
+  detectLayer.innerHTML = '';
+  detectedBlocks = [];
+  const textContent = await page.getTextContent();
+
+  textContent.items.forEach((item, idx) => {
+    if (!item.str || !item.str.trim()) return;
+    const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+    const fontHeight = Math.hypot(tx[2], tx[3]);
+    const width = item.width * scale;
+    const x = tx[4];
+    const y = tx[5] - fontHeight;
+    const blockId = `p${currentPage}_t${idx}`;
+
+    detectedBlocks.push({ blockId, str: item.str, x, y, w: Math.max(width, 20), h: fontHeight * 1.18 });
+
+    // Skip if the user already converted this block into an edited item
+    if (items.some(it => it.sourceBlockId === blockId)) return;
+
+    const box = document.createElement('div');
+    box.className = 'pdf-detected';
+    box.title = 'Click to edit: ' + item.str;
+    box.style.left = x + 'px';
+    box.style.top = y + 'px';
+    box.style.width = Math.max(width + 4, 22) + 'px';
+    box.style.height = (fontHeight * 1.2) + 'px';
+
+    box.onclick = ev => {
+      ev.stopPropagation();
+      const newId = Date.now() + idx;
+      items.push({
+        id: newId,
+        sourceBlockId: blockId,
+        page: currentPage,
+        type: 'text',
+        isReplacement: true,
+        origX: x - 2,
+        origY: y - 1,
+        origW: Math.max(width + 8, 28),
+        origH: fontHeight * 1.25,
+        x: x - 2,
+        y: y - 1,
+        text: item.str,
+        size: Math.max(10, Math.round(fontHeight)),
+        color: document.getElementById('fontColor').value
+      });
+      selectedId = newId;
+      document.getElementById('fontSize').value = Math.max(10, Math.round(fontHeight));
+      box.remove();
+      renderOverlay();
+      setTimeout(() => {
+        const el = document.querySelector(`[data-id="${newId}"] .el-text`);
+        if (el) { el.focus(); document.execCommand('selectAll', false, null); }
+      }, 20);
+    };
+    detectLayer.appendChild(box);
+  });
+}
+
+document.getElementById('prevPage').onclick = () => { if (currentPage > 1) { currentPage--; renderPage(); } };
+document.getElementById('nextPage').onclick = () => { if (currentPage < totalPages) { currentPage++; renderPage(); } };
+
+// Click or tap empty space on the PDF page to place a new element
+stage.addEventListener('click', e => {
+  if (e.target.closest('.el-item') || e.target.closest('.pdf-detected')) return;
+  const rect = stage.getBoundingClientRect();
+  const x = e.clientX - rect.left - stage.clientLeft;
+  const y = e.clientY - rect.top - stage.clientTop;
+
+  if (mode === 'text') {
+    const id = Date.now();
+    items.push({
+      id, page: currentPage, type: 'text', isReplacement: false,
+      x, y: y - 10, text: 'Type here',
+      size: Number(document.getElementById('fontSize').value) || 15,
+      color: document.getElementById('fontColor').value
+    });
+    selectedId = id;
+    renderOverlay();
+    setTimeout(() => {
+      const el = document.querySelector(`[data-id="${id}"] .el-text`);
+      if (el) { el.focus(); document.execCommand('selectAll', false, null); }
+    }, 20);
+  } else if (mode === 'whiteout' || mode === 'highlight') {
+    const id = Date.now();
+    items.push({ id, page: currentPage, type: mode, x, y, w: 140, h: 26 });
+    selectedId = id;
+    renderOverlay();
+  }
+});
+
+// Live update of selected text size / color
+document.getElementById('fontSize').oninput = e => {
+  const it = items.find(i => i.id === selectedId && i.type === 'text');
+  if (it) { it.size = Number(e.target.value) || 15; renderOverlay(); }
+};
+document.getElementById('fontColor').oninput = e => {
+  const it = items.find(i => i.id === selectedId && i.type === 'text');
+  if (it) { it.color = e.target.value; renderOverlay(); }
+};
+
+function renderOverlay() {
+  overlay.innerHTML = '';
+  items.filter(i => i.page === currentPage).forEach(it => {
+    const wrap = document.createElement('div');
+    wrap.className = 'el-item' + (it.id === selectedId ? ' selected' : '') + (it.isReplacement ? ' replaced-text' : '');
+    wrap.dataset.id = it.id;
+    wrap.style.left = it.x + 'px';
+    wrap.style.top = it.y + 'px';
+
+    if (it.type === 'text') {
+      const span = document.createElement('div');
+      span.className = 'el-text';
+      span.contentEditable = true;
+      span.textContent = it.text;
+      span.style.fontSize = it.size + 'px';
+      span.style.color = it.color;
+      span.oninput = () => { it.text = span.innerText; };
+      span.onfocus = () => select(it.id);
+      wrap.appendChild(span);
+    } else if (it.type === 'whiteout' || it.type === 'highlight') {
+      wrap.classList.add(it.type === 'whiteout' ? 'el-whiteout' : 'el-highlight');
+      wrap.style.width = it.w + 'px';
+      wrap.style.height = it.h + 'px';
+      addResizer(wrap, it);
+    } else if (it.type === 'image') {
+      wrap.classList.add('el-img');
+      wrap.style.width = it.w + 'px';
+      wrap.style.height = it.h + 'px';
+      const img = document.createElement('img');
+      img.src = it.dataUrl;
+      img.alt = 'Signature or image';
+      wrap.appendChild(img);
+      addResizer(wrap, it);
+    }
+
+    const mv = document.createElement('div');
+    mv.className = 'move-handle';
+    mv.textContent = '✥';
+    wrap.appendChild(mv);
+
+    const del = document.createElement('button');
+    del.className = 'el-del';
+    del.textContent = '×';
+    del.onclick = ev => {
+      ev.stopPropagation();
+      items = items.filter(x => x.id !== it.id);
+      renderPage();
+    };
+    wrap.appendChild(del);
+
+    makeDraggable(wrap, it);
+    overlay.appendChild(wrap);
+  });
+}
+
+// Drag works with mouse and touch (pointer events)
+function makeDraggable(el, it) {
+  el.addEventListener('pointerdown', e => {
+    const t = e.target;
+    if (t.classList.contains('resize-handle') || t.classList.contains('el-del')) return;
+    const isHandle = t.classList.contains('move-handle');
+    if (!isHandle && t.closest('.el-text')) return; // let the user edit text normally
+    e.preventDefault();
+    select(it.id);
+    const startX = e.clientX - it.x, startY = e.clientY - it.y;
+    const move = ev => {
+      it.x = Math.max(0, ev.clientX - startX);
+      it.y = Math.max(0, ev.clientY - startY);
+      el.style.left = it.x + 'px';
+      el.style.top = it.y + 'px';
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  });
+}
+
+function addResizer(el, it) {
+  const h = document.createElement('div');
+  h.className = 'resize-handle';
+  h.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    e.stopPropagation();
+    const startX = e.clientX, startY = e.clientY, origW = it.w, origH = it.h;
+    const move = ev => {
+      it.w = Math.max(20, origW + (ev.clientX - startX));
+      it.h = Math.max(12, origH + (ev.clientY - startY));
+      el.style.width = it.w + 'px';
+      el.style.height = it.h + 'px';
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+  });
+  el.appendChild(h);
+}
+
+function hexToRgb(hex) {
+  const n = parseInt(hex.replace('#', ''), 16);
+  return PDFLib.rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
+}
+
+// Standard PDF fonts only support Latin characters, so replace others with "?"
+function safeText(str) {
+  return Array.from(str).map(c => (c.charCodeAt(0) <= 255 ? c : '?')).join('');
+}
+
+// Convert any image (webp, gif, etc.) to PNG bytes so pdf-lib can embed it
+function imageToPngBytes(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = img.naturalWidth; c.height = img.naturalHeight;
+      c.getContext('2d').drawImage(img, 0, 0);
+      c.toBlob(b => b.arrayBuffer().then(resolve, reject), 'image/png');
+    };
+    img.onerror = reject;
+    img.src = dataUrl;
+  });
+}
+
+async function embedItemImage(pdfDoc, it) {
+  if (it.mime === 'image/png') return pdfDoc.embedPng(await (await fetch(it.dataUrl)).arrayBuffer());
+  if (it.mime === 'image/jpeg' || it.mime === 'image/jpg') return pdfDoc.embedJpg(await (await fetch(it.dataUrl)).arrayBuffer());
+  return pdfDoc.embedPng(await imageToPngBytes(it.dataUrl));
+}
+
+// Compile and download the edited PDF
+document.getElementById('applySaveBtn').onclick = async () => {
+  const btn = document.getElementById('applySaveBtn');
+  const oldLabel = btn.innerHTML;
+  btn.textContent = '⏳ Saving PDF...';
+  try {
+    const pdfDoc = await PDFLib.PDFDocument.load(rawPdfBytes);
+    const font = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+
+    for (const it of items) {
+      const page = pdfDoc.getPage(it.page - 1);
+      const { width, height } = page.getSize();
+      const dims = pageDims[it.page] || { w: canvas.width, h: canvas.height };
+      const ratioX = width / dims.w;
+      const ratioY = height / dims.h;
+
+      if (it.type === 'text') {
+        // Replacing existing PDF text: cover the original area with a white box first
+        if (it.isReplacement) {
+          page.drawRectangle({
+            x: it.origX * ratioX,
+            y: height - ((it.origY + it.origH) * ratioY),
+            width: it.origW * ratioX,
+            height: it.origH * ratioY,
+            color: PDFLib.rgb(1, 1, 1)
+          });
+        }
+        const fontSizePdf = it.size * ratioY;
+        if ((it.text || '').trim()) {
+          const lines = String(it.text).split('\n');
+          lines.forEach((line, i) => {
+            if (!line.trim()) return;
+            page.drawText(safeText(line), {
+              x: (it.x + 4.5) * ratioX,
+              y: height - ((it.y + 2.5 + it.size * 0.92 + i * it.size * 1.15) * ratioY),
+              size: fontSizePdf,
+              font,
+              color: hexToRgb(it.color || '#111827')
+            });
+          });
+        }
+      } else if (it.type === 'whiteout') {
+        page.drawRectangle({
+          x: it.x * ratioX,
+          y: height - ((it.y + it.h) * ratioY),
+          width: it.w * ratioX,
+          height: it.h * ratioY,
+          color: PDFLib.rgb(1, 1, 1)
+        });
+      } else if (it.type === 'highlight') {
+        page.drawRectangle({
+          x: it.x * ratioX,
+          y: height - ((it.y + it.h) * ratioY),
+          width: it.w * ratioX,
+          height: it.h * ratioY,
+          color: PDFLib.rgb(0.98, 0.8, 0.08),
+          opacity: 0.42
+        });
+      } else if (it.type === 'image') {
+        const img = await embedItemImage(pdfDoc, it);
+        page.drawImage(img, {
+          x: it.x * ratioX,
+          y: height - ((it.y + it.h) * ratioY),
+          width: it.w * ratioX,
+          height: it.h * ratioY
+        });
+      }
+    }
+
+    const bytes = await pdfDoc.save();
+    const blob = new Blob([bytes], { type: 'application/pdf' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'edited.pdf';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } catch (err) {
+    console.error(err);
+    alert('Could not save the PDF. Please try again, or check that the PDF is not password protected.');
+  } finally {
+    btn.innerHTML = oldLabel;
+  }
+};
+</script>
+</body>
+</html>

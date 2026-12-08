@@ -1,0 +1,10 @@
+name: Preview repository workflow
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preview-info:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Preview copy only. Production quality checks run in the source repository."
