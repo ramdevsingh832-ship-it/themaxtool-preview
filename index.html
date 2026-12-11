@@ -114,6 +114,45 @@ footer{margin-top:10px;background:color-mix(in srgb,var(--card) 55%,transparent)
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
 
+
+/* Step 2 — clearer tools discovery and category hierarchy */
+#tools{scroll-margin-top:88px}
+#tools>.head{margin-bottom:22px;padding-bottom:17px;border-bottom:1px solid var(--line)}
+#tools>.head h2{font-size:clamp(24px,3.5vw,31px);letter-spacing:-1px}
+#tools>.head .muted{margin-top:5px;font-size:13px;line-height:1.6}
+#popularSection{padding:22px;border:1px solid var(--line);border-radius:23px;background:linear-gradient(145deg,color-mix(in srgb,var(--soft) 48%,var(--card)),var(--card) 65%);box-shadow:0 8px 26px rgba(37,34,91,.035)}
+#popularSection>.head{align-items:center;margin-bottom:17px}
+#popularSection h2{font-size:20px;letter-spacing:-.55px}
+#popularSection .muted{font-size:12px;margin-top:3px}
+#popularGrid{grid-auto-rows:1fr}
+#popularGrid .card{height:100%;min-height:145px;display:flex;flex-direction:column;align-items:flex-start}
+#popularGrid .card p{flex:1}
+#popularGrid .tag{margin-top:12px}
+#cats{justify-content:flex-start;gap:9px;margin:24px 0 20px;padding:2px 0 10px}
+#cats .cat{padding:8px 15px;font-size:12px;font-weight:650;background:var(--card);box-shadow:0 2px 8px rgba(28,34,76,.035)}
+#cats .cat.active{background:var(--soft);border-color:var(--blue);color:var(--blue);box-shadow:0 4px 13px color-mix(in srgb,var(--blue) 13%,transparent)}
+.tool-group{margin:0 0 28px;padding-top:23px;border-top:1px solid var(--line)}
+.tool-group>.head{align-items:center;margin-bottom:15px}
+.tool-group>.head h2{font-size:19px;letter-spacing:-.55px}
+.tool-group .grid{grid-auto-rows:1fr}
+.tool-group .card{height:100%;min-height:138px;display:flex;flex-direction:column;align-items:flex-start}
+.tool-group .card p{flex:1}
+#empty{padding:22px;border:1px dashed var(--line);border-radius:16px;text-align:center;background:var(--card)}
+@media(max-width:620px){
+  #tools>.head{margin-bottom:17px;padding-bottom:13px}
+  #popularSection{padding:15px;border-radius:19px}
+  #popularSection>.head{margin-bottom:13px}
+  #cats{margin:18px 0 14px;gap:7px}
+  #cats .cat{padding:7px 11px;font-size:11px}
+  .tool-group{padding-top:18px;margin-bottom:22px}
+  .tool-group>.head{margin-bottom:12px}
+  .tool-group>.head h2{font-size:17px}
+  #popularGrid .card,.tool-group .card{min-height:136px}
+}
+@media(max-width:390px){
+  #popularGrid .card,.tool-group .card{min-height:unset}
+}
+
 </style>
 </head>
 <body>
