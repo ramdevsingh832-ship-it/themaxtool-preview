@@ -305,7 +305,7 @@ $('popularGrid').onclick=handleFavouriteClick;
 $('toolGroups').onclick=handleFavouriteClick;
 $('cats').onclick=e=>{let b=e.target.closest('[data-cat]');if(b){active=b.dataset.cat;render()}};
 $('recentWrap').onclick=e=>{let b=e.target.closest('[data-open]');if(b)openTool(b.dataset.open)};
-$('grid').onclick=e=>{let fb=e.target.closest('[data-fav]');if(fb){e.preventDefault();e.stopPropagation();const id=fb.dataset.fav;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];localStorage.setItem('tmt-favs',JSON.stringify(favs));render();return}};
+/* Favourite clicks are handled by the delegated listeners on popularGrid and toolGroups. */
 $('search').addEventListener('input',()=>{active='All';render()});$('searchbtn').addEventListener('click',()=>{active='All';render()});document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('search').value=b.dataset.q;active='All';render()});
 $('close').onclick=()=>{$('toolarea').classList.remove('open');current='';history.replaceState(null,'',location.pathname);render()};
 $('shareToolBtn').onclick=()=>{navigator.clipboard.writeText(`${location.origin}/?tool=${current}`).then(()=>{const o=$('shareToolBtn').textContent;$('shareToolBtn').textContent='✓ Copied!';setTimeout(()=>$('shareToolBtn').textContent=o,1500)})};
