@@ -153,6 +153,45 @@ footer{margin-top:10px;background:color-mix(in srgb,var(--card) 55%,transparent)
   #popularGrid .card,.tool-group .card{min-height:unset}
 }
 
+
+/* Step 3 — guides, FAQ, disclaimer and footer presentation */
+.content-guide{padding-top:22px}
+.content-guide>.panel{padding:clamp(22px,4vw,38px);border-radius:24px;background:linear-gradient(155deg,color-mix(in srgb,var(--soft) 24%,var(--card)),var(--card) 34%);box-shadow:0 12px 34px rgba(37,34,91,.045)}
+.content-guide #guide-title{font-size:clamp(23px,3.4vw,30px);letter-spacing:-1px;line-height:1.2;margin-bottom:10px}
+.content-guide>.panel>p:first-of-type{max-width:850px;line-height:1.8}
+.content-guide h3{display:flex;align-items:center;gap:10px;margin:27px 0 9px;font-size:17px;line-height:1.4}
+.content-guide h3:before{content:"";width:4px;height:19px;flex:0 0 4px;border-radius:5px;background:linear-gradient(180deg,var(--blue),var(--violet))}
+.content-guide ul{padding-left:21px;margin:9px 0 17px}
+.content-guide li{padding:4px 0 4px 3px;line-height:1.75}
+.content-guide li::marker{color:var(--blue)}
+.content-guide details{margin:9px 0;border:1px solid var(--line);border-radius:13px;background:var(--card);overflow:hidden;transition:border-color .18s,box-shadow .18s}
+.content-guide details[open]{border-color:color-mix(in srgb,var(--blue) 48%,var(--line));box-shadow:0 5px 16px rgba(49,44,125,.055)}
+.content-guide summary{position:relative;cursor:pointer;list-style:none;padding:14px 44px 14px 16px;font-size:13px;font-weight:700;line-height:1.5}
+.content-guide summary::-webkit-details-marker{display:none}
+.content-guide summary:after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:20px;font-weight:500;color:var(--blue)}
+.content-guide details[open] summary:after{content:"−"}
+.content-guide details p{margin:0;padding:0 16px 15px;color:var(--muted);font-size:13px;line-height:1.75}
+section:has(>.panel strong:first-child){padding-bottom:30px}
+section:has(>.panel strong:first-child)>.panel{border-radius:16px;border-left:3px solid var(--violet);background:color-mix(in srgb,var(--soft) 35%,var(--card));padding:17px 19px!important}
+footer{padding:27px 0 30px}
+footer .wrap.foot{align-items:center;padding-bottom:15px}
+.footerlinks{display:flex;gap:8px 11px;flex-wrap:wrap;align-items:center}
+.footerlinks a{font-size:12px;font-weight:600}
+.category-footer{max-width:1180px;width:calc(100% - 34px);margin:0 auto!important;padding:15px 0 0!important;border-color:var(--line)!important;gap:9px 18px!important}
+.category-footer a{font-size:12px;font-weight:650;color:var(--muted)}
+.category-footer a:hover{color:var(--blue)}
+@media(max-width:620px){
+ .content-guide{padding-top:12px}
+ .content-guide>.panel{padding:20px 16px;border-radius:19px}
+ .content-guide h3{font-size:15px;margin-top:23px}
+ .content-guide li{font-size:13px}
+ .content-guide summary{padding:13px 40px 13px 13px;font-size:12px}
+ .content-guide details p{padding:0 13px 13px;font-size:12px}
+ footer .wrap.foot{align-items:flex-start;flex-direction:column}
+ .footerlinks{gap:8px 10px}
+ .category-footer{width:calc(100% - 26px);gap:10px 14px!important}
+}
+
 </style>
 </head>
 <body>
