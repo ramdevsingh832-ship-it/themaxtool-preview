@@ -1,0 +1,8 @@
+# Prepared Netlify 301 redirects for the five legacy calculator URLs.
+# GitHub Pages Preview does not execute this file; redirects activate only
+# when this Preview build is deployed on Netlify.
+ /age.html          /age-calculator.html  301
+/emi.html          /emi-calculator.html  301
+/fd.html           /fd-calculator.html   301
+/rd.html           /rd-calculator.html   301
+/sip.html          /sip-calculator.html  301
