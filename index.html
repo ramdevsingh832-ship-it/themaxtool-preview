@@ -16,9 +16,11 @@
 <meta property="og:title" content="TheMaxTool — Free Online PDF, Image & Calculator Tools">
 <meta property="og:description" content="PDF Editor, Passport Photo Sheet Maker (4x6/A4), Image Compressor (20KB/50KB), Signature Resizer & Calculators — 100% free in your browser.">
 <meta property="og:url" content="https://themaxtool.com/">
-<meta property="og:image" content="https://ramdevsingh832-ship-it.github.io/themaxtool-preview/file_00000000d73082118d465413d01c9df2.png">
+<meta property="og:image" content="https://ramdevsingh832-ship-it.github.io/themaxtool-preview/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"TheMaxTool","alternateName":"The Max Tool","url":"https://themaxtool.com/"}
+{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://themaxtool.com/#website","name":"TheMaxTool","alternateName":"The Max Tool","url":"https://themaxtool.com/"},{"@type":"Organization","@id":"https://themaxtool.com/#organization","name":"TheMaxTool","url":"https://themaxtool.com/"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://themaxtool.com/"}]}]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -56,7 +58,7 @@ section{padding:24px 0 36px}.head{display:flex;justify-content:space-between;ali
 <div class="hero">
   <span class="eyebrow" id="eyebrow">🇮🇳 Made for India. Ready for the world.</span>
   <h1 id="headline">Everyday tools.<br><span class="grad">Made simple for everyone.</span></h1>
-  <p id="subhead">PDF Editor, Passport Photo Sheets, GST, EMI, Attendance &amp; Image tools — with instant live preview.</p>
+  <p id="subhead">Prepare documents and images for Indian exam applications, resize signatures for form uploads, compress photos for government portals, and estimate GST or loan EMIs before comparing options. Choose a tool, enter your own values, and review the result before submitting a form or making a financial decision.</p>
   <div class="search"><input id="search" type="search" placeholder="Search 32 tools — PDF Editor, Passport Photo, GST, Image, Attendance..." aria-label="Search tools"><button class="primary" id="searchbtn">Search</button></div>
   <div class="chips"><button class="chip" data-q="PDF Editor">✍️ PDF Editor</button><button class="chip" data-q="Passport">🪪 Passport Photo</button><button class="chip" data-q="Image">Image 20KB</button><button class="chip" data-q="Signature">Signature</button><button class="chip" data-q="GST">GST</button><button class="chip" data-q="Attendance">Attendance</button></div>
   <div id="recentWrap" class="recent-bar hidden"></div>
@@ -137,7 +139,7 @@ section{padding:24px 0 36px}.head{display:flex;justify-content:space-between;ali
 </section>
 </main>
 
-<footer><div class="wrap foot"><span>© <span id="year"></span> TheMaxTool. All rights reserved.</span><nav class="footerlinks"><a href="/themaxtool-preview/about.html">About</a> · <a href="/themaxtool-preview/faq.html">FAQ</a> · <a href="/themaxtool-preview/contact.html">Contact</a> · <a href="/themaxtool-preview/privacy.html">Privacy</a> · <a href="/themaxtool-preview/terms.html">Terms</a> · <a href="/themaxtool-preview/disclaimer.html">Disclaimer</a> · <a href="/themaxtool-preview/cookies.html">Cookies</a></nav></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="/themaxtool-preview/pdf-tools-guide.html">PDF Tools</a><a href="/themaxtool-preview/image-resize-and-format-guide.html">Image Tools</a><a href="/themaxtool-preview/gst-calculator-guide.html">Finance Tools</a><a href="/themaxtool-preview/json-base64-url-guide.html">Developer Tools</a></nav></footer>
+<footer><div class="wrap foot"><span>© <span id="year"></span> TheMaxTool. All rights reserved.</span><nav class="footerlinks"><a href="/themaxtool-preview/about.html">About</a> · <a href="/themaxtool-preview/faq.html">FAQ</a> · <a href="/themaxtool-preview/contact.html">Contact</a> · <a href="/themaxtool-preview/privacy.html">Privacy</a> · <a href="/themaxtool-preview/terms.html">Terms</a> · <a href="/themaxtool-preview/disclaimer.html">Disclaimer</a> · <a href="/themaxtool-preview/cookies.html">Cookies</a></nav></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="/themaxtool-preview/pdf-tools.html">PDF Tools</a><a href="/themaxtool-preview/image-tools.html">Image Tools</a><a href="/themaxtool-preview/finance-calculators.html">Finance Calculators</a><a href="/themaxtool-preview/student-tools.html">Student Tools</a><a href="/themaxtool-preview/developer-tools.html">Developer Tools</a></nav></footer>
 
 <script>
 const $=id=>document.getElementById(id),fmt=n=>'₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2});
@@ -289,7 +291,7 @@ function render(){
   }else{
     $('toolGroups').innerHTML=list.length?`<div class="grid">${list.map(makeCard).join('')}</div>`:'';
   }
-  $('empty').classList.toggle('hidden',list.length>0);
+  $('empty').classList.toggle('hidden',!(q.length>0&&list.length===0));
   renderRecent();
 }
 function handleFavouriteClick(e){
@@ -320,7 +322,7 @@ function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full" data
   current=id;selectedFiles=[];latestBlob=null;
   recent=[id,...recent.filter(x=>x!==id)].slice(0,5);localStorage.setItem('tmt-recent',JSON.stringify(recent));
   render();$('tooltitle').textContent=toolName(t);$('tooldesc').textContent=toolDesc(t);
-  const fp=$('fullPageBtn');if(t[5]){fp.href=t[5];fp.textContent=t[5].includes('-guide.html')?(currentLang==='hi'?'गाइड पढ़ें ↗':'Read Guide ↗'):(currentLang==='hi'?'पूरा पेज खोलें ↗':'Open Full Page ↗');fp.classList.remove('hidden')}else fp.classList.add('hidden');
+  const fp=$('fullPageBtn');if(t[5]){fp.href=new URL(t[5],location.href).href;fp.textContent=t[5].includes('-guide.html')?(currentLang==='hi'?'गाइड पढ़ें ↗':'Read Guide ↗'):(currentLang==='hi'?'पूरा पेज खोलें ↗':'Open Full Page ↗');fp.classList.remove('hidden')}else fp.classList.add('hidden');
   history.replaceState(null,'',`?tool=${id}`);$('toolarea').classList.add('open');if(window.gtag)gtag('event','tool_opened',{tool_name:id});
 
   if(['gst','emi','sip','fd','rd','salary','profit','attendance','cgpa','percent','age','unit','wordsnum'].includes(id)){
@@ -595,7 +597,7 @@ function applyLanguage(){
   $('lang').value=currentLang;
   $('eyebrow').textContent=hi?'🇮🇳 भारत में निर्मित। पूरी दुनिया के लिए तैयार।':'🇮🇳 Made for India. Ready for the world.';
   $('headline').innerHTML=hi?'रोज़मर्रा के टूल्स।<br><span class="grad">अब सबके लिए बेहद आसान।</span>':'Everyday tools.<br><span class="grad">Made simple for everyone.</span>';
-  $('subhead').textContent=hi?'PDF, फोटो, GST, EMI, SIP, अटेंडेंस और इमेज टूल्स — आसान निर्देशों और लाइव प्रीव्यू के साथ।':'PDF, photo, GST, EMI, SIP, attendance and image tools — with clear instructions and live preview.';
+  $('subhead').textContent=hi?'भारतीय परीक्षा फॉर्म के लिए फोटो और सिग्नेचर तैयार करें, सरकारी पोर्टल की फाइल सीमाओं के अनुसार इमेज बदलें और GST या लोन EMI का अनुमान लगाएं।':'Prepare photos and signatures for Indian exam forms, adjust images for government portal limits, and estimate GST or loan EMIs before you apply.';
   $('search').placeholder=hi?'32 टूल्स खोजें — PDF, फोटो, GST, इमेज, अटेंडेंस...':'Search 32 tools — PDF, Photo, GST, Image, Attendance...';
   $('searchbtn').textContent=hi?'खोजें':'Search';
   $('popular').textContent=hi?'सभी टूल्स देखें':'Explore all tools';
