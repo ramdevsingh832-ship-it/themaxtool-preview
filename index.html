@@ -210,8 +210,8 @@ footer .wrap.foot{align-items:center;padding-bottom:15px}
 <div class="hero">
   <span class="eyebrow" id="eyebrow">🇮🇳 Made for India. Ready for the world.</span>
   <h1 id="headline">Everyday tools.<br><span class="grad">Made simple for everyone.</span></h1>
-  <p id="subhead">Prepare documents and images for Indian exam applications, resize signatures for form uploads, compress photos for government portals, and estimate GST or loan EMIs before comparing options. Choose a tool, enter your own values, and review the result before submitting a form or making a financial decision.</p>
-  <div class="search"><input id="search" type="search" placeholder="Search 32 tools — PDF Editor, Passport Photo, GST, Image, Attendance..." aria-label="Search tools"><button class="primary" id="searchbtn">Search</button></div>
+  <p id="subhead">Free online tools for everyday document, image, finance and study tasks. Prepare photos and signatures for forms, manage PDFs, resize images and estimate common calculations — with clear controls and practical guidance.</p>
+  <div class="search"><input id="search" type="search" placeholder="Search tools — PDF Editor, Passport Photo, GST, Image, Attendance..." aria-label="Search tools"><button class="primary" id="searchbtn">Search</button></div>
   <div class="chips"><button class="chip" data-q="PDF Editor">✍️ PDF Editor</button><button class="chip" data-q="Passport">🪪 Passport Photo</button><button class="chip" data-q="Image">Image 20KB</button><button class="chip" data-q="Signature">Signature</button><button class="chip" data-q="GST">GST</button><button class="chip" data-q="Attendance">Attendance</button></div>
   <div id="recentWrap" class="recent-bar hidden"></div>
   <div class="trust"><span><b>✓</b> PDF Editor</span><span><b>✓</b> Passport Print Sheets</span><span><b>✓</b> 100% Free &amp; fast</span><span><b>✓</b> Local device privacy</span></div>
@@ -747,10 +747,10 @@ if(localStorage.getItem('tmt-theme')==='dark')document.documentElement.dataset.t
 function applyLanguage(){
   const hi=currentLang==='hi';
   $('lang').value=currentLang;
-  $('eyebrow').textContent=hi?'🇮🇳 भारत में निर्मित। पूरी दुनिया के लिए तैयार।':'🇮🇳 Made for India. Ready for the world.';
+  $('eyebrow').textContent=hi?'🇮🇳 भारत के लिए उपयोगी टूल्स। दुनिया भर में आसान इस्तेमाल।':'🇮🇳 Made for India. Ready for the world.';
   $('headline').innerHTML=hi?'रोज़मर्रा के टूल्स।<br><span class="grad">अब सबके लिए बेहद आसान।</span>':'Everyday tools.<br><span class="grad">Made simple for everyone.</span>';
   $('subhead').textContent=hi?'भारतीय परीक्षा फॉर्म के लिए फोटो और सिग्नेचर तैयार करें, सरकारी पोर्टल की फाइल सीमाओं के अनुसार इमेज बदलें और GST या लोन EMI का अनुमान लगाएं।':'Prepare photos and signatures for Indian exam forms, adjust images for government portal limits, and estimate GST or loan EMIs before you apply.';
-  $('search').placeholder=hi?'32 टूल्स खोजें — PDF, फोटो, GST, इमेज, अटेंडेंस...':'Search 32 tools — PDF, Photo, GST, Image, Attendance...';
+  $('search').placeholder=hi?`${tools.length} टूल्स खोजें — PDF, फोटो, GST, इमेज, अटेंडेंस...`:`Search ${tools.length} tools — PDF, Photo, GST, Image, Attendance...`;
   $('searchbtn').textContent=hi?'खोजें':'Search';
   $('popular').textContent=hi?'सभी टूल्स देखें':'Explore all tools';
   const selectedTool=tools.find(t=>t[4]===current);
