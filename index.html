@@ -669,7 +669,7 @@ async function imgLive(id){
       if(!raw){out.textContent='Enter page numbers, for example 1,3-5.';return}
       const parts=raw.split(',').map(x=>x.trim());
       for(const part of parts){
-        const match=part.match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
+        const match=part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
         if(!match){out.textContent='Invalid page range: '+part+'. Use a format like 1,3-5.';return}
         const start=Number(match[1]),end=match[2]?Number(match[2]):start;
         if(start<1||end<start||end>total){out.textContent=`Page range ${part} is outside this PDF (1–${total}).`;return}
