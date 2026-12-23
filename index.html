@@ -503,7 +503,7 @@ function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full" data
       :id==='signature'?`<div class="chips" style="justify-content:flex-start;margin:0 0 10px"><button type="button" class="chip" data-pre="w:140,h:60">SSC Sign (140×60)</button><button type="button" class="chip" data-pre="w:300,h:100">UPSC / Bank (300×100)</button><button type="button" class="chip" data-pre="w:400,h:200">PAN Card Sign (400×200)</button></div>`
       :id==='resize'?`<div class="chips" style="justify-content:flex-start;margin:0 0 10px"><button type="button" class="chip" data-pre="w:213,h:213">PAN Photo (213×213)</button><button type="button" class="chip" data-pre="w:413,h:531">Passport (413×531)</button><button type="button" class="chip" data-pre="w:1080,h:1080">Square (1080×1080)</button></div>`:'';
     const extra=id==='compress'?`${fld('Target Max KB','kb','number','20')}<label class="field">Quality: <span id="qVal">75%</span><input id="qrange" type="range" min="10" max="95" value="75"></label>`
-      :id==='passport'?`${sel('Mode / Paper','sheet',['Single Photo (Online Form)','4x6 Inch (Print Sheet)','A4 Paper (Print Sheet)'])}${sel('Photos on Sheet','copies',['1','6','8','12','15','20','30'])}${fld('Name & Date on Photo (Optional)','ptext','text','','placeholder="e.g. RAHUL • 13-11-2026"')}${sel('Cutting Border','border',['No','Yes'])}`
+      :id==='passport'?`${sel('Mode / Paper','sheet',['Single Photo (Online Form)','4x6 Inch (Print Sheet)','A4 Paper (Print Sheet)'])}${sel('Photos on Sheet','copies',['1','6','8'])}${fld('Name & Date on Photo (Optional)','ptext','text','','placeholder="e.g. RAHUL • 13-11-2026"')}${sel('Cutting Border','border',['No','Yes'])}`
       :id==='signature'?`${fld('Width (px)','w','number','300')}${fld('Height (px)','h','number','100')}${sel('Background','bg',['White','Transparent'])}`
       :id==='resize'?`${fld('Width (px)','w','number','800')}${fld('Height (px)','h','number','800')}`
       :sel('Output Format','format',['image/jpeg','image/png']);
@@ -511,12 +511,12 @@ function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full" data
     $('toolbody').querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{b.dataset.pre.split(',').forEach(kv=>{const[k,v]=kv.split(':');if(k==='q'){$('qrange').value=v;$('qVal').textContent=v+'%'}else if($(k))$(k).value=v});if($('file').files[0])imgLive(id)});
     $('file').onchange=()=>imgLive(id);
     $('toolbody').oninput=e=>{if(e.target.id==='qrange')$('qVal').textContent=e.target.value+'%';if($('file').files[0])imgLive(id)};
-    $('toolbody').onchange=e=>{if(e.target.id!=='file'&&$('file').files[0])imgLive(id)};
+    $('toolbody').onchange=e=>{if(id==='passport'&&e.target.id==='sheet'){const c=$('copies'),isA4=e.target.value.startsWith('A4'),opts=isA4?['1','6','8','12','15','20','30']:e.target.value.startsWith('4x6')?['1','6','8']:['1'];const prev=Number(c.value)||1;c.innerHTML=opts.map(v=>`<option value="${v}" data-label="${v}">${v}</option>`).join('');c.value=String(opts.includes(String(prev))?prev:opts[opts.length-1]);}if(e.target.id!=='file'&&$('file').files[0])imgLive(id)};
     $('dlImgBtn').onclick=()=>{if(latestBlob){dl(latestBlob,latestFilename);if(window.gtag)gtag('event','file_downloaded',{tool_name:id})}};
     }
       
   else if(['pdfmerge','pdfsplit','pdfrotate','pdftojpg','imgtopdf'].includes(id)){
-    const multi=id==='pdfmerge'||id==='imgtopdf',acc=id==='imgtopdf'?'image/*':'.pdf';
+    const multi=id==='pdfmerge'||id==='imgtopdf',acc=id==='imgtopdf'?'.jpg,.jpeg,.png, image/jpeg,image/png':'.pdf';
     const opt=id==='pdfsplit'?fld('Pages (e.g. 1,3-5)','pages','text','1'):id==='pdfrotate'?sel('Rotate Angle','deg',['90','180','270']):'';
     $('toolbody').innerHTML=`<div class="split-work"><div class="work-box"><div class="box-label">1. Select File(s)</div><div class="fields">${fileinput(multi?'Choose Multiple Files':'Choose File','file',multi,acc)}${opt}</div><div id="fileList" class="muted" style="font-size:12px;margin-top:6px">No file chosen yet.</div><div class="tool-actions"><button class="primary" id="runPdfBtn">Process &amp; Download</button></div></div><div class="work-box"><div class="box-label">2. Status</div><div class="result" id="out">Upload your file(s) and click Process &amp; Download.</div></div></div>`;
     $('file').onchange=e=>{
@@ -665,12 +665,16 @@ async function imgLive(id){
       out.textContent='✓ PDFs merged successfully!';
     }else if(id==='pdfsplit'){
       const src=await PDFDocument.load(await selectedFiles[0].arrayBuffer());
-      const outDoc=await PDFDocument.create(),total=src.getPageCount(),idx=[];
-      ($('pages').value||'1').split(',').forEach(part=>{
-        const [a,b]=part.trim().split('-').map(Number);
-        if(b){for(let i=a;i<=b;i++)if(i>=1&&i<=total)idx.push(i-1)}
-        else if(a>=1&&a<=total)idx.push(a-1);
-      });
+      const outDoc=await PDFDocument.create(),total=src.getPageCount(),idx=[],seen=new Set(),raw=($('pages').value||'').trim();
+      if(!raw){out.textContent='Enter page numbers, for example 1,3-5.';return}
+      const parts=raw.split(',').map(x=>x.trim());
+      for(const part of parts){
+        const match=part.match(/^(\\d+)(?:\\s*-\\s*(\\d+))?$/);
+        if(!match){out.textContent='Invalid page range: '+part+'. Use a format like 1,3-5.';return}
+        const start=Number(match[1]),end=match[2]?Number(match[2]):start;
+        if(start<1||end<start||end>total){out.textContent=`Page range ${part} is outside this PDF (1–${total}).`;return}
+        for(let page=start;page<=end;page++){if(seen.has(page)){out.textContent='Duplicate page number: '+page+'. Remove duplicates.';return}seen.add(page);idx.push(page-1)}
+      }
       if(!idx.length){out.textContent='Enter valid page numbers.';return}
       const pages=await outDoc.copyPages(src,idx);
       pages.forEach(p=>outDoc.addPage(p));
