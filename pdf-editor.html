@@ -32,6 +32,7 @@
 {"@type":"Question","name":"Does it work on a phone?","acceptedAnswer":{"@type":"Answer","text":"You can use the editor in a modern mobile browser; precise placement may be harder on a small screen."}},{"@type":"Question","name":"Is an inserted signature a digital certificate signature?","acceptedAnswer":{"@type":"Answer","text":"No. A signature image is not a certificate-based cryptographic digital signature."}}]}]}
 </script>
 <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://unpkg.com/@pdf-lib/fontkit@1.1.1/dist/fontkit.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
   :root{--bg:#f1f5f9;--card:#ffffff;--ink:#0f172a;--muted:#64748b;--line:#cbd5e1;--blue:#4f46e5;--violet:#7c3aed;--green:#059669}
@@ -479,9 +480,28 @@ function hexToRgb(hex) {
   return PDFLib.rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
 }
 
-// Standard PDF fonts only support Latin characters, so replace others with "?"
-function safeText(str) {
-  return Array.from(str).map(c => (c.charCodeAt(0) <= 255 ? c : '?')).join('');
+// Noto Sans Devanagari is fetched only when the user adds non-Latin text.
+const DEVANAGARI_FONT_URL = 'https://cdn.jsdelivr.net/gh/notofonts/devanagari@main/fonts/NotoSansDevanagari/full/ttf/NotoSansDevanagari-Regular.ttf';
+let devanagariFontBytesPromise = null;
+
+function hasExtendedText(str) {
+  return /[^\\u0000-\\u00ff]/.test(str);
+}
+
+async function getTextFont(pdfDoc, textItems) {
+  const needsUnicode = textItems.some(it => it.type === 'text' && hasExtendedText(it.text || ''));
+  if (!needsUnicode) return pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+
+  if (!window.fontkit) throw new Error('Hindi font engine did not load. Check your internet connection and try again.');
+  if (!devanagariFontBytesPromise) {
+    devanagariFontBytesPromise = fetch(DEVANAGARI_FONT_URL).then(res => {
+      if (!res.ok) throw new Error('Could not download the Hindi font.');
+      return res.arrayBuffer();
+    }).catch(err => { devanagariFontBytesPromise = null; throw err; });
+  }
+  const fontBytes = await devanagariFontBytesPromise;
+  pdfDoc.registerFontkit(window.fontkit);
+  return pdfDoc.embedFont(fontBytes, { subset: true });
 }
 
 // Convert any image (webp, gif, etc.) to PNG bytes so pdf-lib can embed it
@@ -512,7 +532,7 @@ document.getElementById('applySaveBtn').onclick = async () => {
   btn.textContent = '⏳ Saving PDF...';
   try {
     const pdfDoc = await PDFLib.PDFDocument.load(rawPdfBytes);
-    const font = await pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+    const font = await getTextFont(pdfDoc, items);
 
     for (const it of items) {
       const page = pdfDoc.getPage(it.page - 1);
@@ -537,7 +557,7 @@ document.getElementById('applySaveBtn').onclick = async () => {
           const lines = String(it.text).split('\n');
           lines.forEach((line, i) => {
             if (!line.trim()) return;
-            page.drawText(safeText(line), {
+            page.drawText(line, {
               x: (it.x + 4.5) * ratioX,
               y: height - ((it.y + 2.5 + it.size * 0.92 + i * it.size * 1.15) * ratioY),
               size: fontSizePdf,
@@ -586,7 +606,7 @@ document.getElementById('applySaveBtn').onclick = async () => {
     setTimeout(() => URL.revokeObjectURL(url), 5000);
   } catch (err) {
     console.error(err);
-    alert('Could not save the PDF. Please try again, or check that the PDF is not password protected.');
+    alert(err?.message || 'Could not save the PDF. Please try again, or check that the PDF is not password protected.');
   } finally {
     btn.innerHTML = oldLabel;
   }
