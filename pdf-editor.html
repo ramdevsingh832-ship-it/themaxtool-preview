@@ -484,12 +484,15 @@ function hexToRgb(hex) {
 const DEVANAGARI_FONT_URL = 'https://cdn.jsdelivr.net/gh/notofonts/devanagari@main/fonts/NotoSansDevanagari/full/ttf/NotoSansDevanagari-Regular.ttf';
 let devanagariFontBytesPromise = null;
 
-function hasExtendedText(str) {
-  return /[^\\u0000-\\u00ff]/.test(str);
+function hasDevanagari(str) {
+  return /[\u0900-\u097F]/.test(str);
 }
 
 async function getTextFont(pdfDoc, textItems) {
-  const needsUnicode = textItems.some(it => it.type === 'text' && hasExtendedText(it.text || ''));
+  const textValues = textItems.filter(it => it.type === 'text').map(it => it.text || '');
+  const hasUnsupportedScript = textValues.some(str => /[^\u0000-\u00ff\u0900-\u097f]/.test(str));
+  if (hasUnsupportedScript) throw new Error('This version supports Hindi (Devanagari) and Latin text. Other writing systems or emoji are not supported yet.');
+  const needsUnicode = textValues.some(hasDevanagari);
   if (!needsUnicode) return pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
 
   if (!window.fontkit) throw new Error('Hindi font engine did not load. Check your internet connection and try again.');
