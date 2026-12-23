@@ -604,9 +604,12 @@ function calcLive(id){
 
 async function imgLive(id){
   let f=$('file')?.files[0];if(!f)return;
-  let u=await new Promise(r=>{let fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f)});
+  const maxFileBytes=20*1024*1024,maxPixels=20_000_000,maxSide=8000;
+  if(f.size>maxFileBytes){$('outMeta').textContent='Image too large (max 20 MB).';$('outEmpty').textContent='Choose an image under 20 MB.';$('outEmpty').classList.remove('hidden');$('outPreview').classList.add('hidden');$('dlImgBtn').classList.add('hidden');return}
+  let u=await new Promise((resolve,reject)=>{let fr=new FileReader();fr.onload=()=>resolve(fr.result);fr.onerror=()=>reject(new Error('Could not read this image.'));fr.readAsDataURL(f)});
   $('origPreview').src=u;$('origPreview').classList.remove('hidden');$('origEmpty').classList.add('hidden');$('origMeta').textContent=`${(f.size/1024).toFixed(1)} KB`;
-  let im=await new Promise(r=>{let i=new Image();i.onload=()=>r(i);i.src=u}),w=im.width,h=im.height;
+  let im=await new Promise((resolve,reject)=>{let i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error('This image format could not be decoded.'));i.src=u}),w=im.width,h=im.height;
+  if(!w||!h||w>maxSide||h>maxSide||w*h>maxPixels){$('outMeta').textContent='Image dimensions too large.';$('outEmpty').textContent='Use an image up to 8000 × 8000 pixels and 20 megapixels.';$('outEmpty').classList.remove('hidden');$('outPreview').classList.add('hidden');$('dlImgBtn').classList.add('hidden');return}
   let c=document.createElement('canvas'),ctx=c.getContext('2d');
 
   if(id==='passport'){
