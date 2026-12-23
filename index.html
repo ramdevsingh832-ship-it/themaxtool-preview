@@ -479,7 +479,7 @@ function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full" data
 
   if(['gst','emi','sip','fd','rd','salary','profit','attendance','cgpa','percent','age','unit','wordsnum'].includes(id)){
     const F={
-      gst:`${fld('Amount (₹)','a','number','1000')}${sel('GST %','r',['18','5','12','28','3'])}${sel('Mode','m',['Add GST','Remove GST'])}`,
+      gst:`${fld('Amount (₹)','a','number','1000')}${sel('GST %','r',['18','5','12','28','3'])}${sel('Mode','m',['Add GST','Remove GST'])}${sel('Supply Type','supply',['Intra-state (CGST + SGST)','Inter-state (IGST)'])}`,
       emi:`${fld('Loan Amount (₹)','p','number','500000')}${fld('Interest % / year','r','number','9')}${fld('Tenure (Years)','y','number','5')}`,
       sip:`${fld('Monthly SIP (₹)','m','number','5000')}${fld('Expected Return % / year','r','number','12')}${fld('Years','y','number','10')}`,
       fd:`${fld('Deposit Amount (₹)','p','number','100000')}${fld('Interest % / year','r','number','7')}${fld('Years','y','number','3')}`,
@@ -556,8 +556,8 @@ function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full" data
 function calcLive(id){
   const el=$('liveStats');
   if(id==='gst'){
-    let a=n('a'),r=n('r'),add=$('m').value==='Add GST',base=add?a:a/(1+r/100),gst=add?a*r/100:a-base,tot=base+gst;
-    el.innerHTML=statBox([['Total Amount',fmt(tot)],['Base Amount',fmt(base)],['Total GST ('+r+'%)',fmt(gst)],['CGST / SGST',`${fmt(gst/2)} each`]]);
+    let a=n('a'),r=n('r'),add=$('m').value==='Add GST',base=add?a:a/(1+r/100),gst=add?a*r/100:a-base,tot=base+gst,inter=$('supply')?.value==='Inter-state (IGST)';
+    el.innerHTML=statBox([['Total Amount',fmt(tot)],['Base Amount',fmt(base)],['Total GST ('+r+'%)',fmt(gst)], [inter?'IGST':'CGST / SGST',inter?fmt(gst):`${fmt(gst/2)} each`]]);
   }else if(id==='emi'){
     let p=n('p'),r=n('r')/1200,m=n('y')*12,emi=r?p*r*Math.pow(1+r,m)/(Math.pow(1+r,m)-1):p/(m||1),tot=emi*m,int=Math.max(0,tot-p);
     el.innerHTML=statBox([['Monthly EMI',fmt(emi)],['Principal',fmt(p)],['Total Interest',fmt(int)],['Total Payable',fmt(tot)]]);
@@ -572,14 +572,16 @@ function calcLive(id){
     el.innerHTML=statBox([['Maturity Value',fmt(mat)],['Total Deposit',fmt(m*k)],['Interest',fmt(Math.max(0,mat-m*k))]]);
   }else if(id==='salary'){
     let g=n('g'),d=n('d'),net=Math.max(0,g-d);
-    el.innerHTML=statBox([['Monthly In-Hand',fmt(net)],['Annual CTC',fmt(g*12)],['Annual Take-Home',fmt(net*12)]]);
+    el.innerHTML=statBox([['Monthly In-Hand',fmt(net)],['Annual Gross Salary',fmt(g*12)],['Annual Take-Home',fmt(net*12)]]);
   }else if(id==='profit'){
     let c=n('c'),s=n('s'),d=n('d'),fin=s*(1-d/100),diff=fin-c;
-    el.innerHTML=statBox([[diff>=0?'Net Profit':'Net Loss',fmt(Math.abs(diff))],['Final Price',fmt(fin)],['Margin %',`${c?((diff/c)*100).toFixed(2):0}%`]]);
+    let margin=fin>0?(diff/fin)*100:0,markup=c>0?(diff/c)*100:0;
+    el.innerHTML=statBox([[diff>=0?'Net Profit':'Net Loss',fmt(Math.abs(diff))],['Final Price',fmt(fin)],['Profit Margin %',`${margin.toFixed(2)}%`],['Markup on Cost %',`${markup.toFixed(2)}%`]]);
   }else if(id==='attendance'){
-    let h=n('h'),a=n('a'),req=n('req')||75,cur=h?(a/h)*100:0;
-    let info=cur>=req?`Safe! You can skip ${Math.max(0,Math.floor((a*100/req)-h))} classes`:`Attend ${Math.max(0,Math.ceil((req*h-100*a)/(100-req)))} more classes`;
-    el.innerHTML=statBox([['Current Attendance',cur.toFixed(2)+'%'],['Status',info]]);
+    let h=n('h'),a=n('a'),req=n('req'),cur=h>0?(a/h)*100:0;
+    if(h<=0||a<0||a>h||req<=0||req>100){el.innerHTML=statBox([['Status','Enter valid values: held > 0, attended 0–held, required 0–100%.']]);}
+    else{let info=cur>=req?`Safe! You can skip ${Math.max(0,Math.floor((a*100/req)-h))} classes`:req===100?'100% cannot be reached after any missed class.':`Attend ${Math.ceil((req*h-100*a)/(100-req))} more classes`;
+    el.innerHTML=statBox([['Current Attendance',cur.toFixed(2)+'%'],['Status',info]]);}
   }else if(id==='cgpa'){
     el.innerHTML=statBox([['Percentage',(n('c')*(n('m')||9.5)).toFixed(2)+'%'],['CGPA',n('c')]]);
   }else if(id==='percent'){
