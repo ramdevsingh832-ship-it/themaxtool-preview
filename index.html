@@ -489,7 +489,7 @@ function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full" data
   if(['gst','emi','sip','fd','rd','salary','profit','attendance','cgpa','percent','age','unit','wordsnum'].includes(id)){
     const F={
       gst:`${fld('Amount (₹)','a','number','1000')}${sel('GST %','r',['18','5','12','28','3'])}${sel('Mode','m',['Add GST','Remove GST'])}${sel('Supply Type','supply',['Intra-state (CGST + SGST)','Inter-state (IGST)'])}`,
-      emi:`${fld('Loan Amount (₹)','p','number','500000')}${fld('Interest % / year','r','number','9')}${fld('Tenure (Years)','y','number','5')}`,
+      emi:`${fld('Loan Amount (₹)','p','number','500000')}${fld('Interest % / year','r','number','9')}${fld('Tenure','y','number','5','min="1" step="1"')}${sel('Duration Unit','period',['Years','Months'])}`,
       sip:`${fld('Monthly SIP (₹)','m','number','5000')}${fld('Expected Return % / year','r','number','12')}${fld('Years','y','number','10')}`,
       fd:`${fld('Deposit Amount (₹)','p','number','100000')}${fld('Interest % / year','r','number','7')}${fld('Years','y','number','3')}`,
       rd:`${fld('Monthly Deposit (₹)','m','number','3000')}${fld('Interest % / year','r','number','6.8')}${fld('Months','n','number','24')}`,
@@ -569,7 +569,7 @@ function calcLive(id){
     let a=n('a'),r=n('r'),add=$('m').value==='Add GST',base=add?a:a/(1+r/100),gst=add?a*r/100:a-base,tot=base+gst,inter=$('supply')?.value==='Inter-state (IGST)';
     el.innerHTML=statBox([['Total Amount',fmt(tot)],['Base Amount',fmt(base)],['Total GST ('+r+'%)',fmt(gst)], [inter?'IGST':'CGST / SGST',inter?fmt(gst):`${fmt(gst/2)} each`]]);
   }else if(id==='emi'){
-    let p=n('p'),r=n('r')/1200,m=n('y')*12,emi=r?p*r*Math.pow(1+r,m)/(Math.pow(1+r,m)-1):p/(m||1),tot=emi*m,int=Math.max(0,tot-p);
+    let p=n('p'),r=n('r')/1200,m=n('y')*($('period')?.value==='Months'?1:12),emi=r?p*r*Math.pow(1+r,m)/(Math.pow(1+r,m)-1):p/(m||1),tot=emi*m,int=Math.max(0,tot-p);
     el.innerHTML=statBox([['Monthly EMI',fmt(emi)],['Principal',fmt(p)],['Total Interest',fmt(int)],['Total Payable',fmt(tot)]]);
   }else if(id==='sip'){
     let m=n('m'),r=n('r')/1200,k=n('y')*12,inv=m*k,val=r?m*((Math.pow(1+r,k)-1)/r)*(1+r):inv;
