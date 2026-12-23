@@ -462,7 +462,7 @@ $('recentWrap').onclick=e=>{let b=e.target.closest('[data-open]');if(b)openTool(
 /* Favourite clicks are handled by the delegated listeners on popularGrid and toolGroups. */
 $('search').addEventListener('input',()=>{active='All';render()});$('searchbtn').addEventListener('click',()=>{active='All';render()});document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('search').value=b.dataset.q;active='All';render()});
 $('close').onclick=()=>{$('toolarea').classList.remove('open');current='';history.replaceState(null,'',location.pathname);render()};
-$('shareToolBtn').onclick=()=>{navigator.clipboard.writeText(`${location.origin}/?tool=${current}`).then(()=>{const o=$('shareToolBtn').textContent;$('shareToolBtn').textContent='✓ Copied!';setTimeout(()=>$('shareToolBtn').textContent=o,1500)})};
+$('shareToolBtn').onclick=()=>{navigator.clipboard.writeText(new URL(`./?tool=${current}`,window.location.href).href).then(()=>{const o=$('shareToolBtn').textContent;$('shareToolBtn').textContent='✓ Copied!';setTimeout(()=>$('shareToolBtn').textContent=o,1500)})};
 
 function fld(l,id,t='number',v='',ex=''){return `<label class="field" data-label="${l}">${labelText(l)}<input id="${id}" type="${t}" value="${v}" ${ex}></label>`}
 function sel(l,id,o){return `<label class="field" data-label="${l}">${labelText(l)}<select id="${id}">${o.map(x=>`<option value="${x}" data-label="${x}">${optionText(x)}</option>`).join('')}</select></label>`}
