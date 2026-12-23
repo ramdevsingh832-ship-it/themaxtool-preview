@@ -448,12 +448,21 @@ function render(){
 }
 function handleFavouriteClick(e){
   const fb=e.target.closest('[data-fav]');
-  if(!fb)return;
-  e.preventDefault();e.stopPropagation();
-  const id=fb.dataset.fav;
-  favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
-  localStorage.setItem('tmt-favs',JSON.stringify(favs));
-  render();
+  if(fb){
+    e.preventDefault();e.stopPropagation();
+    const id=fb.dataset.fav;
+    favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];
+    localStorage.setItem('tmt-favs',JSON.stringify(favs));
+    render();
+    return;
+  }
+  const link=e.target.closest('.card-link');
+  if(link){
+    e.preventDefault();
+    const card=link.closest('.card');
+    const id=card?.dataset.id;
+    if(id)openTool(id);
+  }
 }
 $('popularGrid').onclick=handleFavouriteClick;
 $('toolGroups').onclick=handleFavouriteClick;
