@@ -91,6 +91,14 @@ footer{margin-top:30px;color:#667085}
     },
     {
       "@type": "Question",
+      "name": "Can I enter a custom GST rate?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Choose Custom Rate and enter a percentage from 0 to 100. The calculator checks the numeric range but does not determine whether that rate legally applies to your supply."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Does this tool file GST returns or create an invoice?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -181,6 +189,7 @@ footer{margin-top:30px;color:#667085}
 <p>When the supply is intra-state, the calculator divides the total GST equally between CGST and SGST. When the supply is inter-state, the total tax is shown as IGST. The applicable treatment depends on the place-of-supply rules and transaction facts. The official CBIC <a href="https://cbic-gst.gov.in/hindi/sectoral-faq.html" target="_blank" rel="noopener">GST sectoral FAQs</a> explain the broad distinction between these tax components, while the <a href="https://cbic-gst.gov.in/hindi/gst-goods-services-rates.html" target="_blank" rel="noopener">CBIC GST rate schedules</a> should be checked for the relevant goods or services.</p>
 <h2>How to use this GST calculator</h2>
 <ol><li>Enter the transaction amount in rupees.</li><li>Select the applicable GST rate from the list or choose Custom Rate and enter a value.</li><li>Choose intra-state or inter-state supply based on the actual transaction.</li><li>Choose Amount Before GST or Amount Including GST to match the price you entered.</li><li>Select Calculate GST and review taxable value, tax components and invoice total.</li></ol>
+<h2>Custom GST rate and displayed precision</h2><p>If the required rate is not one of the preset options, choose Custom Rate and enter a percentage from 0 to 100. The calculator rejects a negative rate or a rate above 100. Results are displayed in Indian rupee format with two decimal places. The custom-rate field is a calculation input only: it does not identify the legally applicable rate for your goods or services. Verify the HSN or SAC classification and current rate before using the result in a tax invoice.</p>
 <h2>Who may find it useful?</h2>
 <p>Small-business owners, shopkeepers, service providers, students and accounts staff may use a calculator to understand a quoted price or check arithmetic while preparing records. It can help compare a pre-tax quotation with a tax-inclusive price. It should not replace accounting software, tax advice, invoice validation or a review of the current GST law.</p>
 <h2>Important checks and common mistakes</h2>
@@ -189,6 +198,7 @@ footer{margin-top:30px;color:#667085}
 <h3>Can I calculate an amount that already includes GST?</h3><p>Yes. Select Amount Including GST and the calculator separates the estimated taxable value and GST component.</p>
 <h3>Does the calculator show CGST and SGST separately?</h3><p>Yes. In intra-state mode it splits the entered GST rate equally between CGST and SGST for the estimate.</p>
 <h3>When is IGST displayed?</h3><p>Select inter-state supply to display the total GST as IGST. Confirm the actual place-of-supply treatment before invoicing.</p>
+<h3>Can I enter a custom GST rate?</h3><p>Yes. Choose Custom Rate and enter a percentage from 0 to 100. The calculator checks the numeric range but does not determine whether that rate legally applies to your supply.</p>
 <h3>Does this tool file GST returns or create an invoice?</h3><p>No. It only performs an arithmetic estimate and does not file returns, pay tax or create a legally validated invoice.</p>
 <h3>Where can I verify the applicable GST rate?</h3><p>Check the current CBIC rate schedules and relevant notifications, or consult a qualified tax professional for your specific supply.</p>
 <h2>Related tools</h2><p>Continue with the <a href="./emi-calculator.html">EMI Calculator</a>, <a href="./sip-calculator.html">SIP Calculator</a> or other <a href="./">TheMaxTool utilities</a>.</p>
