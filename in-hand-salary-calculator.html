@@ -12,6 +12,14 @@
   "mainEntity": [
     {
       "@type": "Question",
+      "name": "What happens if my deductions are higher than gross salary?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The calculator displays monthly in-hand pay as zero; it does not show a negative take-home amount."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Does this tool calculate income tax automatically?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -74,14 +82,16 @@
 <h2>What is in-hand salary?</h2>
 <p>In-hand salary, also called take-home pay, is the amount an employee receives after deductions from the salary payment. The actual salary structure may include basic pay, allowances, incentives, reimbursements, employer contributions and benefits. Common employee-side deductions can include provident fund, professional tax where applicable, tax deducted at source, insurance and loan recoveries. The exact components depend on the employer, employment terms and applicable rules.</p>
 <h2>What this calculator estimates</h2>
-<p>This tool uses a simple formula: estimated monthly take-home = monthly gross salary − monthly PF and other deductions entered by you. It does not calculate income tax, provident fund or statutory deductions automatically. You must include the deductions you want to subtract in the input field. The annual figures shown by the tool are simple monthly values multiplied by 12; the displayed annualised gross figure is not necessarily your full cost to company (CTC).</p>
+<p>This tool uses a simple formula: estimated monthly take-home = max(0, monthly gross salary − monthly PF and other deductions entered by you). The calculator does not calculate income tax, provident fund or statutory deductions automatically; it only subtracts the single combined monthly deduction amount you enter. If deductions exceed gross salary, the displayed monthly take-home is set to zero rather than a negative amount. The annual figures are calculated by multiplying the monthly gross and displayed monthly take-home by 12; the annualised gross figure is not necessarily your full cost to company (CTC).</p>
 <h2>How to use the salary calculator</h2>
 <ol><li>Open the interactive calculator using the button above.</li><li>Enter your monthly gross salary as shown in your salary breakup or payslip.</li><li>Enter the total monthly deductions you want to include, such as employee PF, TDS, professional tax or other recoveries.</li><li>Review the estimated monthly in-hand amount and annualised figures.</li><li>Compare the estimate with your payslip and ask payroll to explain any difference.</li></ol>
+<h2>What the calculator displays</h2><p>The results are Monthly In-Hand, Annual Gross Salary and Annual Take-Home. Annual Gross Salary is monthly gross salary × 12. Annual Take-Home is the displayed monthly in-hand amount × 12. These are simple annualised estimates based on the same monthly inputs, not a month-by-month payroll forecast. The tool has one combined monthly deductions field and does not break deductions into separate categories.</p>
 <h2>Who may find it useful?</h2>
 <p>A job applicant can use a simple estimate to compare two salary offers after collecting their deduction details. An employee can use it as a starting point for monthly budgeting, while a student can learn the difference between gross pay and take-home pay. It is not a substitute for a detailed salary breakup or a payroll statement.</p>
 <h2>Salary, tax and deductions in India</h2>
 <p>The Income Tax Department explains that salary income can include wages, allowances, perquisites, pension and other components, and that only specified deductions are allowed when computing income under the salary head. This is different from calculating monthly bank credit. Review the Department's <a href="https://www.incometaxindia.gov.in/en/income-from-salary" target="_blank" rel="noopener">official guide to income from salary</a> for tax treatment. Provident fund deductions also follow applicable EPF rules and the employee's membership and wage details.</p>
 <h2>Frequently asked questions</h2>
+<h3>What happens if my deductions are higher than gross salary?</h3><p>The calculator displays monthly in-hand pay as zero; it does not show a negative take-home amount.</p>
 <h3>Does this tool calculate income tax automatically?</h3><p>No. It subtracts the deductions you enter and does not compute tax liability under either tax regime.</p>
 <h3>Is annualised gross salary the same as CTC?</h3><p>No. CTC can include employer contributions and benefits that are not part of monthly gross pay.</p>
 <h3>Why does my take-home pay change each month?</h3><p>Variable pay, attendance, reimbursements, tax withholding and one-time recoveries can change the amount.</p>
