@@ -112,3 +112,44 @@
   form.addEventListener('submit',calculate);
   document.getElementById('fdReset').addEventListener('click',reset);
 })();
+
+/* Recurring-deposit calculator using quarterly compounding approximation. */
+(() => {
+  'use strict';
+  const form=document.getElementById('rdForm');
+  if(!form)return;
+  const installmentInput=document.getElementById('rdInstallment');
+  const rateInput=document.getElementById('rdRate');
+  const monthsInput=document.getElementById('rdMonths');
+  const errorBox=document.getElementById('rdError');
+  const output=document.getElementById('rdOutput');
+  const placeholder=document.getElementById('rdPlaceholder');
+  const money=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
+  function showError(message){errorBox.textContent=message;errorBox.hidden=false;output.hidden=true;placeholder.hidden=true;}
+  function calculate(event){
+    if(event)event.preventDefault();
+    errorBox.hidden=true;
+    const rawInstallment=installmentInput.value.trim(),rawRate=rateInput.value.trim(),rawMonths=monthsInput.value.trim();
+    if(!rawInstallment||!rawRate||!rawMonths){showError('Please fill in all three fields.');return;}
+    const installment=Number(rawInstallment),annualRate=Number(rawRate),months=Number(rawMonths);
+    if(![installment,annualRate,months].every(Number.isFinite)){showError('Enter valid numeric values in all fields.');return;}
+    if(installment<=0){showError('Monthly instalment must be greater than zero.');return;}
+    if(annualRate<0||annualRate>100){showError('Annual interest rate must be between 0% and 100%.');return;}
+    if(!Number.isInteger(months)||months<1||months>600){showError('Tenure must be a whole number from 1 to 600 months.');return;}
+    const quarterlyRate=annualRate/400;
+    let maturity=0;
+    for(let j=1;j<=months;j++){
+      const remainingMonths=months-j+1;
+      maturity+=installment*Math.pow(1+quarterlyRate,remainingMonths/3);
+    }
+    const deposits=installment*months,interest=Math.max(0,maturity-deposits);
+    document.getElementById('rdMaturity').textContent=money.format(maturity);
+    document.getElementById('rdDeposits').textContent=money.format(deposits);
+    document.getElementById('rdInterest').textContent=money.format(interest);
+    document.getElementById('rdCount').textContent=months.toLocaleString('en-IN');
+    placeholder.hidden=true;output.hidden=false;
+  }
+  function reset(){form.reset();errorBox.hidden=true;output.hidden=true;placeholder.hidden=false;}
+  form.addEventListener('submit',calculate);
+  document.getElementById('rdReset').addEventListener('click',reset);
+})();
