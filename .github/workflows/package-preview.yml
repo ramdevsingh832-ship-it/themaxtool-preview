@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/package-preview.yml"
+      - "ZIP-PACKAGE-TRIGGER.txt"
   workflow_dispatch:
 
 permissions:
