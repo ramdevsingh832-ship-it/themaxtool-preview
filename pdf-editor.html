@@ -304,18 +304,22 @@ pdfUpload.addEventListener('change', async e => {
       };
       task.promise.then(resolve).catch(reject);
     });
+    uploadStatus.textContent = 'PDF opened. Rendering the first page…';
     pdfJsDoc = await openPdf();
     rawPdfBytes = bytes.slice(0);
     totalPages = pdfJsDoc.numPages; currentPage = 1; items = [];
-    document.getElementById('uploadBox').classList.add('hidden');
     document.getElementById('toolbar').classList.remove('hidden');
     document.getElementById('editorStage').classList.remove('hidden');
-    uploadStatus.textContent = '';
     await renderPage();
+    document.getElementById('uploadBox').classList.add('hidden');
+    uploadStatus.textContent = '';
   } catch (err) {
     console.error('PDF Editor load failed:', err);
+    document.getElementById('uploadBox').classList.remove('hidden');
+    document.getElementById('toolbar').classList.add('hidden');
+    document.getElementById('editorStage').classList.add('hidden');
     const msg = err && err.message ? err.message : 'The PDF could not be opened. It may be damaged or unsupported.';
-    uploadStatus.textContent = /password/i.test(msg) ? 'The password was incorrect or the PDF could not be opened.' : msg;
+    uploadStatus.textContent = 'Could not open this PDF: ' + (/password/i.test(msg) ? 'The password was incorrect or the PDF is password-protected.' : msg);
     pdfUpload.value = '';
   }
 });
