@@ -10,6 +10,12 @@ source = root / "og-image.png"
 target = root / "og-image.jpg"
 index = root / "index.html"
 
+if not source.exists():
+    if target.exists():
+        print("OG image is already optimized; nothing to do.")
+        raise SystemExit(0)
+    raise SystemExit("Original OG image is missing.")
+
 with Image.open(source) as original:
     image = original.convert("RGB")
     if image.size != (1200, 630):
