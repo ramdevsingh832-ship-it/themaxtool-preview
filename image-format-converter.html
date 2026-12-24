@@ -78,12 +78,13 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
 }
 </script>
+<link rel="stylesheet" href="./emi-tool.css">
 </head>
 <body>
 <header><div class="wrap"><a href="./">TheMaxTool</a><span style="float:right"><a href="./#tools">All Tools</a></span></div></header>
 <main class="wrap">
 <section class="hero"><p style="color:#4f46e5;font-weight:bold">FREE ONLINE TOOL</p><h1>JPG / PNG Converter</h1><p class="muted">Convert JPG and PNG image formats with a simple browser-based workflow.</p></section>
-<section class="panel"><h2>Open JPG ↔ PNG Converter</h2><p>Use the interactive JPG ↔ PNG Converter on TheMaxTool. The tool opens in the main workspace and is designed for mobile and desktop browsers.</p><a class="primary" href="./?tool=convert#tools">Open JPG ↔ PNG Converter →</a><p class="muted">If it does not open automatically, find JPG ↔ PNG Converter in the tool list on the homepage.</p></section>
+<section class="panel emi-tool"><h2>JPG / PNG Converter</h2><p class="emi-intro">Use this tool directly in your browser.</p><div class="emi-layout"><form class="emi-inputs" id="imgconvForm"><label class="emi-field">Choose image<input id="imgFile" type="file" accept="image/jpeg,image/png,image/webp"></label><label class="emi-field">Output format<select id="imgFormat"><option value="image/jpeg">JPEG</option><option value="image/png">PNG</option></select></label><div class="emi-actions"><button class="emi-calculate" type="button" id="imgConvert">Convert &amp; Download</button></div></form><div class="emi-results"><h3>Result</h3><div id="imgPreview" class="emi-result-main">Choose an image to begin.</div></div></div></section>
 <article>
 <h2>About JPG and PNG conversion</h2>
 <p>The JPG / PNG Converter exports an image as JPEG or PNG. JPG is commonly chosen for photographs because lossy compression can produce relatively small files. PNG is often useful for screenshots, diagrams and logos. However, this converter draws the image onto a white canvas before export, so transparent areas become white in the output—even when PNG is selected. It therefore does not preserve transparent backgrounds. Converting a JPG to PNG also does not restore detail lost during JPG compression.</p>
@@ -115,4 +116,5 @@
 </main>
 <footer><div class="wrap">© <span id="year"></span> TheMaxTool | <a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a> | <a href="./contact.html">Contact</a></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="./pdf-tools-guide.html">PDF Tools</a><a href="./image-resize-and-format-guide.html">Image Tools</a><a href="./gst-calculator-guide.html">Finance Tools</a><a href="./json-base64-url-guide.html">Developer Tools</a></nav></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script src="./emi-tool.js" defer></script>
 </body></html>
