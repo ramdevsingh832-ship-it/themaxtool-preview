@@ -639,7 +639,7 @@ async function imgLive(id){
   $('origPreview').src=u;$('origPreview').classList.remove('hidden');$('origEmpty').classList.add('hidden');$('origMeta').textContent=`${(f.size/1024).toFixed(1)} KB`;
   let im=await new Promise((resolve,reject)=>{let i=new Image();i.onload=()=>resolve(i);i.onerror=()=>reject(new Error('This image format could not be decoded.'));i.src=u}),w=im.width,h=im.height;
   if(!w||!h||w>maxSide||h>maxSide||w*h>maxPixels){$('outMeta').textContent='Image dimensions too large.';$('outEmpty').textContent='Use an image up to 8000 × 8000 pixels and 20 megapixels.';$('outEmpty').classList.remove('hidden');$('outPreview').classList.add('hidden');$('dlImgBtn').classList.add('hidden');return}
-  let c=document.createElement('canvas'),ctx=c.getContext('2d');
+  let c=document.createElement('canvas'),ctx=c.getContext('2d'),blob=null;
 
   if(id==='passport'){
     const pw=413,ph=531,gap=24,sh=$('sheet').value,txt=($('ptext')?.value||'').trim(),hasB=$('border').value==='Yes';
@@ -682,7 +682,7 @@ async function imgLive(id){
       longest=Math.floor(longest*.78);
     }
     if(!blob)throw new Error('The browser could not create the compressed image.');
-    tp='image/jpeg';window.__compressTargetReached=reached;
+    window.__compressTargetReached=reached;
   }else{
     if(['resize','signature'].includes(id)){w=Math.max(1,n('w'));h=Math.max(1,n('h'))}
     c.width=w;c.height=h;ctx=c.getContext('2d');
