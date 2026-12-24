@@ -58,14 +58,17 @@
   .page-stage{position:relative;background:#fff;box-shadow:0 14px 36px rgba(15,23,42,.15);border:1px solid #cbd5e1;user-select:none;cursor:text}
   canvas#pdfCanvas{display:block}
   .text-detect-layer,.overlay-layer{position:absolute;inset:0;overflow:hidden}
-  .text-detect-layer.textLayer{position:absolute;inset:0;overflow:hidden;line-height:1;text-align:initial;transform-origin:0 0;pointer-events:auto;user-select:text;-webkit-user-select:text}
-  .text-detect-layer.textLayer span{position:absolute;color:transparent;white-space:pre;transform-origin:0 0;cursor:text}
-  .text-detect-layer.textLayer br{display:none}
-  .overlay-layer{pointer-events:none}
+  .text-detect-layer.textLayer{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;line-height:1;text-align:initial;transform-origin:0 0;pointer-events:auto;user-select:text;-webkit-user-select:text;z-index:2;opacity:1}
+  .text-detect-layer.textLayer span,.text-detect-layer.textLayer br{position:absolute;color:transparent;white-space:pre;transform-origin:0 0;cursor:text}
+  .text-detect-layer.textLayer ::selection{background:rgba(99,102,241,.16);color:transparent}
+  .overlay-layer{pointer-events:none;z-index:3}
   .el-item{position:absolute;cursor:move;border:1.5px dashed transparent;padding:1px 3px;line-height:1.15;pointer-events:auto}
   .el-item.el-whiteout,.el-item.el-highlight,.el-item.el-img{touch-action:none}
   .el-item:hover,.el-item.selected{border-color:var(--blue);background:rgba(79,70,229,.06)}
-  .el-item.replaced-text{background:#ffffff!important;box-shadow:none!important;box-sizing:border-box;overflow:visible}\n  .el-item.replaced-text .el-text{display:block;width:100%;min-height:100%;box-sizing:border-box}
+  .el-item.el-whiteout{border:0!important;outline:0!important;box-shadow:none!important;background:#fff!important}
+  .el-item.el-whiteout:hover,.el-item.el-whiteout.selected{border:0!important;background:#fff!important;outline:0!important}
+  .el-item.replaced-text{background:#ffffff!important;box-shadow:none!important;box-sizing:border-box;overflow:visible}
+  .el-item.replaced-text .el-text{display:block;width:100%;min-height:100%;box-sizing:border-box}
   .el-text{outline:none;min-width:24px;white-space:pre-wrap;font-family:Helvetica,Arial,sans-serif;font-weight:400;cursor:text;user-select:text;-webkit-user-select:text}
   .el-del{position:absolute;top:-11px;right:-11px;width:22px;height:22px;border-radius:50%;background:#ef4444;color:#fff;border:none;font-size:12px;font-weight:800;display:none;place-items:center;cursor:pointer;z-index:5}
   .move-handle{position:absolute;top:-11px;left:-11px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;display:none;place-items:center;cursor:move;z-index:5;touch-action:none;user-select:none}
@@ -464,6 +467,7 @@ async function extractClickableText(page, viewport) {
     }
   };
   detectLayer.onclick = selectWordAtPoint;
+  detectLayer.style.pointerEvents = mode === 'text' ? 'auto' : 'none';
 }
 
 document.getElementById('prevPage').onclick = () => { if (currentPage > 1) { currentPage--; renderPage(); } };
