@@ -40,3 +40,40 @@
   form.addEventListener('submit',calculate);
   document.getElementById('emiReset').addEventListener('click',reset);
 })();
+
+/* SIP calculator uses the same shared finance-tool script and stylesheet. */
+(() => {
+  'use strict';
+  const form=document.getElementById('sipForm');
+  if(!form)return;
+  const amountInput=document.getElementById('sipAmount');
+  const rateInput=document.getElementById('sipRate');
+  const yearsInput=document.getElementById('sipYears');
+  const errorBox=document.getElementById('sipError');
+  const output=document.getElementById('sipOutput');
+  const placeholder=document.getElementById('sipPlaceholder');
+  const money=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
+  function showError(message){errorBox.textContent=message;errorBox.hidden=false;output.hidden=true;placeholder.hidden=true;}
+  function calculate(event){
+    if(event)event.preventDefault();
+    errorBox.hidden=true;
+    const rawAmount=amountInput.value.trim(),rawRate=rateInput.value.trim(),rawYears=yearsInput.value.trim();
+    if(!rawAmount||!rawRate||!rawYears){showError('Please fill in all three fields.');return;}
+    const contribution=Number(rawAmount),annualRate=Number(rawRate),years=Number(rawYears);
+    if(![contribution,annualRate,years].every(Number.isFinite)){showError('Enter valid numeric values in all fields.');return;}
+    if(contribution<=0){showError('Monthly SIP amount must be greater than zero.');return;}
+    if(annualRate<0||annualRate>100){showError('Expected annual return must be between 0% and 100%.');return;}
+    if(!Number.isInteger(years)||years<1||years>50){showError('Investment period must be a whole number from 1 to 50 years.');return;}
+    const months=years*12,monthlyRate=annualRate/1200,invested=contribution*months;
+    const futureValue=monthlyRate===0?invested:contribution*((Math.pow(1+monthlyRate,months)-1)/monthlyRate)*(1+monthlyRate);
+    const returns=Math.max(0,futureValue-invested);
+    document.getElementById('sipFutureValue').textContent=money.format(futureValue);
+    document.getElementById('sipInvested').textContent=money.format(invested);
+    document.getElementById('sipReturns').textContent=money.format(returns);
+    document.getElementById('sipMonths').textContent=months.toLocaleString('en-IN');
+    placeholder.hidden=true;output.hidden=false;
+  }
+  function reset(){form.reset();errorBox.hidden=true;output.hidden=true;placeholder.hidden=false;}
+  form.addEventListener('submit',calculate);
+  document.getElementById('sipReset').addEventListener('click',reset);
+})();
