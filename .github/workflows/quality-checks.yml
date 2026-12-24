@@ -1,10 +1,22 @@
-name: Preview repository workflow
+name: Preview quality checks
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  preview-info:
+  static-quality:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "Preview copy only. Production quality checks run in the source repository."
+      - name: Check out preview repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Run static quality checks
+        run: python scripts/quality-checks.py
