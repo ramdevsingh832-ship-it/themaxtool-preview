@@ -283,43 +283,60 @@ document.getElementById('signInput').onchange = e => {
   e.target.value = '';
 };
 
-// Load PDF with visible status and password handling.
+// Load PDF and keep the editor visible even if text detection fails.
 pdfUpload.addEventListener('change', async e => {
   const file = e.target.files && e.target.files[0];
   if (!file) { uploadStatus.textContent = 'No file selected. Please choose a PDF.'; return; }
-  uploadStatus.textContent = 'Checking ' + file.name + '…';
+  uploadStatus.textContent = 'Opening ' + file.name + '…';
   if (file.size > 100 * 1024 * 1024) { uploadStatus.textContent = 'This PDF is very large (over 100 MB). Please choose a smaller file.'; pdfUpload.value = ''; return; }
-  if (file.type && file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) { uploadStatus.textContent = 'Please choose a valid PDF file.'; pdfUpload.value = ''; return; }
   try {
-    if (!window.pdfjsLib || !window.PDFLib) throw new Error('A PDF library did not load. Check your internet connection, then reload this page.');
+    if (!window.pdfjsLib) throw new Error('PDF preview library did not load. Check internet and reload.');
     const bytes = await file.arrayBuffer();
     const signature = new TextDecoder().decode(bytes.slice(0, 5));
-    if (signature !== '%PDF-') throw new Error('The selected file is not a readable PDF. Please choose the original PDF file.');
-    const openPdf = () => new Promise((resolve, reject) => {
-      const task = pdfjsLib.getDocument({ data: bytes.slice(0), isEvalSupported: false });
-      task.onPassword = (updatePassword, reason) => {
-        const entered = prompt(reason === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD ? 'Incorrect password. Enter the PDF password again:' : 'This PDF is password-protected. Enter its password:');
-        if (entered === null) { task.destroy(); reject(new Error('Password entry cancelled.')); return; }
-        updatePassword(entered);
-      };
-      task.promise.then(resolve).catch(reject);
-    });
-    uploadStatus.textContent = 'PDF opened. Rendering the first page…';
-    pdfJsDoc = await openPdf();
+    if (signature !== '%PDF-') throw new Error('This file does not contain a valid PDF header.');
+    const task = pdfjsLib.getDocument({ data: bytes.slice(0), isEvalSupported: false });
+    task.onPassword = (updatePassword, reason) => {
+      const entered = prompt(reason === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD ? 'Incorrect password. Enter the PDF password again:' : 'This PDF is password-protected. Enter its password:');
+      if (entered === null) { task.destroy(); uploadStatus.textContent = 'Password entry cancelled.'; return; }
+      updatePassword(entered);
+    };
+    pdfJsDoc = await task.promise;
     rawPdfBytes = bytes.slice(0);
     totalPages = pdfJsDoc.numPages; currentPage = 1; items = [];
     document.getElementById('toolbar').classList.remove('hidden');
     document.getElementById('editorStage').classList.remove('hidden');
-    await renderPage();
-    document.getElementById('uploadBox').classList.add('hidden');
-    uploadStatus.textContent = '';
+    uploadStatus.textContent = 'PDF opened. Rendering page 1…';
+    try {
+      const page = await pdfJsDoc.getPage(1);
+      const base = page.getViewport({ scale: 1 });
+      const avail = Math.max(280, window.innerWidth - 32);
+      scale = Math.min(1.4, avail / base.width);
+      const viewport = page.getViewport({ scale });
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      pageDims[currentPage] = { w: viewport.width, h: viewport.height };
+      stage.style.width = viewport.width + 'px';
+      stage.style.height = viewport.height + 'px';
+      document.getElementById('pageIndicator').textContent = 'Page 1 / ' + totalPages;
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      try { await extractClickableText(page, viewport); } catch (textErr) {
+        console.warn('PDF text detection skipped:', textErr);
+        uploadStatus.textContent = 'PDF opened. Text detection is unavailable for this file; you can still add text, signatures and shapes.';
+      }
+      renderOverlay();
+      document.getElementById('uploadBox').classList.add('hidden');
+      if (!uploadStatus.textContent.startsWith('PDF opened. Text detection')) uploadStatus.textContent = '';
+    } catch (renderErr) {
+      console.error('PDF page render failed:', renderErr);
+      uploadStatus.textContent = 'PDF opened, but page preview failed: ' + (renderErr.message || 'unsupported page content');
+      document.getElementById('uploadBox').classList.remove('hidden');
+    }
   } catch (err) {
     console.error('PDF Editor load failed:', err);
-    document.getElementById('uploadBox').classList.remove('hidden');
     document.getElementById('toolbar').classList.add('hidden');
     document.getElementById('editorStage').classList.add('hidden');
-    const msg = err && err.message ? err.message : 'The PDF could not be opened. It may be damaged or unsupported.';
-    uploadStatus.textContent = 'Could not open this PDF: ' + (/password/i.test(msg) ? 'The password was incorrect or the PDF is password-protected.' : msg);
+    document.getElementById('uploadBox').classList.remove('hidden');
+    uploadStatus.textContent = 'Could not open this PDF: ' + (err.message || 'The file may be damaged, unsupported or password-protected.');
     pdfUpload.value = '';
   }
 });
