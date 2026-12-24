@@ -75,7 +75,7 @@ const $=id=>document.getElementById(id);let sourceImage=null,outputUrl=null;
 $('year').textContent=new Date().getFullYear();
 $('file').addEventListener('change',()=>{sourceImage=null;if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=null;$('result').classList.remove('show');const f=$('file').files[0];if(!f)return;if(!/^image\/(jpeg|png|webp)$/.test(f.type)){alert('Please choose a JPG, PNG or WebP image.');$('file').value='';return;}const img=new Image();img.onload=()=>sourceImage=img;img.onerror=()=>alert('Could not read this image.');img.src=URL.createObjectURL(f);});
 function blobFrom(canvas,type,q){return new Promise(resolve=>canvas.toBlob(resolve,type,q));}
-$('compress').addEventListener('click',async()=>{
+$('compress').addEventListener('click',async()=>{try{
  if(!sourceImage){alert('Please select an image first.');return;}
  const max=Math.max(1024,Number($('target').value)||0),type=$('format').value,canvas=document.createElement('canvas');
  let blob=null,scale=Math.min(1,2400/Math.max(sourceImage.width,sourceImage.height)),reached=false,w=0,h=0;
@@ -90,7 +90,7 @@ $('compress').addEventListener('click',async()=>{
  const kb=(blob.size/1024).toFixed(1),ext=type==='image/jpeg'?'jpg':type==='image/png'?'png':'webp';
  const note=reached?'The target size was reached.':'The target could not be reached at the smallest supported dimensions and quality. Try a larger target size or a different output format.';
  $('result').innerHTML='<strong>'+(reached?'Compression complete':'Best-effort compression')+'</strong><p>Output size: '+kb+' KB ('+(reached?'within target':'target not reached')+')</p><p role="status">'+note+'</p><p>Output dimensions: '+w+' × '+h+' px</p><img class="preview" alt="Compressed image preview" src="'+outputUrl+'"><a class="primary" style="display:inline-block;padding:11px 16px;border-radius:9px;color:white" download="themaxtool-compressed.'+ext+'" href="'+outputUrl+'">Download image</a>';$('result').classList.add('show');
-}).catch(error=>{$('result').textContent='Compression failed: '+(error?.message||'Please try another image.');$('result').classList.add('show');});
+}catch(error){$('result').textContent='Compression failed: '+(error?.message||'Please try another image.');$('result').classList.add('show');}});
 $('reset').addEventListener('click',()=>{if(outputUrl)URL.revokeObjectURL(outputUrl);outputUrl=null;sourceImage=null;$('file').value='';$('target').value='51200';$('format').value='image/jpeg';$('result').classList.remove('show');$('result').innerHTML='';});
 </script>
 </body></html>
