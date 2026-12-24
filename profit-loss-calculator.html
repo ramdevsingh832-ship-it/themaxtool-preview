@@ -79,12 +79,48 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
 }
 </script>
+<link rel="stylesheet" href="./emi-tool.css">
 </head>
 <body>
 <header><div class="wrap"><a href="./">TheMaxTool</a><span style="float:right"><a href="./#tools">All Tools</a></span></div></header>
 <main class="wrap">
 <section class="hero"><p style="color:#4f46e5;font-weight:bold">FREE ONLINE TOOL</p><h1>Profit, Loss & Discount</h1><p class="muted">Calculate profit, loss and discount with a simple browser-based workflow.</p></section>
-<section class="panel"><h2>Open Profit, Loss &amp; Discount</h2><p>Use the interactive Profit, Loss &amp; Discount on TheMaxTool. The tool opens in the main workspace and is designed for mobile and desktop browsers.</p><a class="primary" href="./?tool=profit#tools">Open Profit, Loss &amp; Discount →</a><p class="muted">If it does not open automatically, find Profit, Loss &amp; Discount in the tool list on the homepage.</p></section>
+<section class="panel emi-tool" aria-labelledby="profitToolTitle">
+<h2>Calculate Profit, Loss &amp; Discount</h2>
+<p class="emi-intro">Enter your cost price, selling or marked price, and discount to estimate the final result.</p>
+<div class="emi-layout">
+<form class="emi-inputs" id="profitForm" novalidate>
+<label class="emi-field" for="profitCost">Cost price (₹)
+<input id="profitCost" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 800" required>
+</label>
+<label class="emi-field" for="profitMarked">Selling / marked price before discount (₹)
+<input id="profitMarked" type="number" inputmode="decimal" min="0" step="0.01" placeholder="e.g. 1000" required>
+</label>
+<label class="emi-field" for="profitDiscount">Discount (%)
+<input id="profitDiscount" type="number" inputmode="decimal" min="0" max="100" step="0.01" value="0" required>
+</label>
+<div class="emi-actions">
+<button class="emi-calculate" type="submit">Calculate</button>
+<button class="emi-reset" id="profitReset" type="button">Reset</button>
+</div>
+<p class="emi-error" id="profitError" role="alert" aria-live="polite" hidden></p>
+</form>
+<div class="emi-results" aria-live="polite">
+<h3>Your estimate</h3>
+<p class="emi-placeholder" id="profitPlaceholder">Enter the values to calculate your final selling price and profit or loss.</p>
+<div id="profitOutput" hidden>
+<div class="emi-result-main"><span class="emi-result-label" id="profitOutcomeLabel">Net profit / loss</span><strong class="emi-result-value" id="profitOutcome">—</strong></div>
+<div class="emi-stat-list">
+<div class="emi-stat"><span>Discount amount</span><strong id="profitDiscountAmount">—</strong></div>
+<div class="emi-stat"><span>Final selling price</span><strong id="profitFinalPrice">—</strong></div>
+<div class="emi-stat"><span>Profit margin</span><strong id="profitMargin">—</strong></div>
+<div class="emi-stat"><span>Markup on cost</span><strong id="profitMarkup">—</strong></div>
+</div>
+</div>
+<p class="emi-disclaimer">Excludes GST and business overheads. Keep cost and selling-price tax treatment consistent. This is a basic pricing estimate, not a full business profit report.</p>
+</div>
+</div>
+</section>
 <article>
 <h2>What does a profit, loss and discount calculator do?</h2>
 <p>This calculator estimates the result of selling an item after applying a discount to its entered selling or marked price. Enter cost price, selling/marked price and discount percentage. The tool calculates the final price after discount, the absolute net profit or loss, profit margin as a percentage of final price, and markup on cost as a percentage of cost price. Margin and markup use different bases. This is a quick pricing calculation, not a complete business profit report after overheads.</p>
@@ -111,4 +147,5 @@
 </main>
 <footer><div class="wrap">© <span id="year"></span> TheMaxTool | <a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a> | <a href="./contact.html">Contact</a></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="./pdf-tools-guide.html">PDF Tools</a><a href="./image-resize-and-format-guide.html">Image Tools</a><a href="./gst-calculator-guide.html">Finance Tools</a><a href="./json-base64-url-guide.html">Developer Tools</a></nav></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script src="./emi-tool.js" defer></script>
 </body></html>
