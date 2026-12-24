@@ -185,3 +185,43 @@
     form.reset();errorBox.hidden=true;output.hidden=true;placeholder.hidden=false;
   });
 })();
+
+/* Profit, loss and discount calculator. */
+(() => {
+  'use strict';
+  const form=document.getElementById('profitForm');
+  if(!form)return;
+  const costInput=document.getElementById('profitCost');
+  const markedInput=document.getElementById('profitMarked');
+  const discountInput=document.getElementById('profitDiscount');
+  const errorBox=document.getElementById('profitError');
+  const output=document.getElementById('profitOutput');
+  const placeholder=document.getElementById('profitPlaceholder');
+  const money=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
+  const percent=value=>value.toFixed(2)+'%';
+  function fail(message){errorBox.textContent=message;errorBox.hidden=false;output.hidden=true;placeholder.hidden=true;}
+  form.addEventListener('submit',event=>{
+    event.preventDefault();errorBox.hidden=true;
+    const raw=[costInput.value.trim(),markedInput.value.trim(),discountInput.value.trim()];
+    if(raw.some(value=>value==='')){fail('Please fill in all three fields.');return;}
+    const [cost,marked,discount]=raw.map(Number);
+    if(![cost,marked,discount].every(Number.isFinite)){fail('Enter valid numeric values.');return;}
+    if(cost<0||marked<0){fail('Prices cannot be negative.');return;}
+    if(discount<0||discount>100){fail('Discount must be between 0 and 100%.');return;}
+    const discountAmount=marked*discount/100;
+    const finalPrice=marked-discountAmount;
+    const difference=finalPrice-cost;
+    const margin=finalPrice===0?0:(difference/finalPrice)*100;
+    const markup=cost===0?0:(difference/cost)*100;
+    document.getElementById('profitDiscountAmount').textContent=money.format(discountAmount);
+    document.getElementById('profitFinalPrice').textContent=money.format(finalPrice);
+    document.getElementById('profitMargin').textContent=percent(margin);
+    document.getElementById('profitMarkup').textContent=percent(markup);
+    document.getElementById('profitOutcomeLabel').textContent=difference>0?'Net profit':difference<0?'Net loss':'Break-even';
+    document.getElementById('profitOutcome').textContent=money.format(Math.abs(difference));
+    placeholder.hidden=true;output.hidden=false;
+  });
+  document.getElementById('profitReset').addEventListener('click',()=>{
+    form.reset();errorBox.hidden=true;output.hidden=true;placeholder.hidden=false;
+  });
+})();
