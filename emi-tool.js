@@ -374,3 +374,34 @@ function downloadPdf(bytes,name){downloadBlob(new Blob([bytes],{type:'applicatio
 (() => {const b=document.getElementById('rotateGo');if(!b)return;b.onclick=async()=>{const file=document.getElementById('rotateFile').files?.[0];if(!file){alert('Choose a PDF first.');return;}try{await loadPdfLib();const doc=await PDFLib.PDFDocument.load(await file.arrayBuffer()),angle=Number(document.getElementById('rotateAngle').value);doc.getPages().forEach(p=>p.setRotation(PDFLib.degrees((p.getRotation().angle+angle)%360)));downloadPdf(await doc.save(),'rotated.pdf');document.getElementById('rotateInfo').textContent=doc.getPageCount()+' pages rotated.';}catch(e){alert('Could not rotate this PDF. Check that it is valid and not encrypted.');}};})();
 (() => {const b=document.getElementById('imgPdfGo');if(!b)return;b.onclick=async()=>{const files=[...(document.getElementById('imgPdfFiles').files||[])];if(!files.length){alert('Choose at least one JPG or PNG image.');return;}try{await loadPdfLib();const doc=await PDFLib.PDFDocument.create();for(const file of files){const bytes=await file.arrayBuffer(),img=file.type==='image/png'?await doc.embedPng(bytes):await doc.embedJpg(bytes),page=doc.addPage([img.width,img.height]);page.drawImage(img,{x:0,y:0,width:img.width,height:img.height});}downloadPdf(await doc.save(),'images.pdf');document.getElementById('imgPdfInfo').textContent=files.length+' image(s) added to PDF.';}catch(e){alert('Could not create PDF. Use valid JPG or PNG files.');}};})();
 (() => {const b=document.getElementById('toJpgGo');if(!b)return;b.onclick=async()=>{const file=document.getElementById('toJpgFile').files?.[0],pageNo=Number(document.getElementById('toJpgPage').value),scale=Number(document.getElementById('toJpgScale').value);if(!file||!Number.isInteger(pageNo)||pageNo<1||!Number.isFinite(scale)||scale<0.5||scale>3){alert('Choose a PDF, valid page number and scale from 0.5 to 3.');return;}try{await loadPdfJs();const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;if(pageNo>pdf.numPages)throw Error('page');const page=await pdf.getPage(pageNo),vp=page.getViewport({scale}),canvas=document.createElement('canvas');canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;canvas.toBlob(blob=>{if(!blob){alert('Image conversion failed.');return;}downloadBlob(blob,'page-'+pageNo+'.jpg');document.getElementById('toJpgInfo').textContent='Page '+pageNo+' converted · '+canvas.width+' × '+canvas.height+' px';},'image/jpeg',0.92);}catch(e){alert('Could not render that PDF page. Check page number and file.');}};})();
+/* QR generator using a browser-side QRCode library. */
+(() => {
+  const form=document.getElementById('qrForm');
+  if(!form)return;
+  let generated=null;
+  form.addEventListener('submit',async event=>{
+    event.preventDefault();
+    const value=document.getElementById('qrText').value.trim(),size=Number(document.getElementById('qrSize').value);
+    if(!value){alert('Enter text or a URL.');return;}
+    if(!Number.isInteger(size)||size<128||size>1024){alert('Choose a size from 128 to 1024 pixels.');return;}
+    try{
+      await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',()=>!!window.QRCode);
+      const host=document.getElementById('qrCanvas');host.innerHTML='';
+      const node=document.createElement('div');host.appendChild(node);
+      new QRCode(node,{text:value,width:size,height:size,colorDark:'#111827',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.H});
+      await new Promise(resolve=>setTimeout(resolve,120));
+      generated=node.querySelector('canvas')||node.querySelector('img');
+      if(!generated){alert('QR generation did not return an image.');return;}
+      document.getElementById('qrPlaceholder').hidden=true;
+      document.getElementById('qrDownload').hidden=false;
+    }catch(e){alert('QR library could not load. Check your internet connection and try again.');}
+  });
+  document.getElementById('qrDownload').onclick=()=>{
+    if(!generated)return;
+    const save=canvas=>{
+      canvas.toBlob(blob=>{if(!blob)return;downloadBlob(blob,'themaxtool-qr.png');},'image/png');
+    };
+    if(generated.tagName==='CANVAS')save(generated);
+    else{const img=new Image();img.onload=()=>{const c=document.createElement('canvas');c.width=img.naturalWidth;c.height=img.naturalHeight;c.getContext('2d').drawImage(img,0,0);save(c);};img.src=generated.src;}
+  };
+})();
