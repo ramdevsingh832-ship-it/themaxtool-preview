@@ -369,13 +369,14 @@ function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.
 function downloadPdf(bytes,name){downloadBlob(new Blob([bytes],{type:'application/pdf'}),name);}
 
 /* Safe PDF loading: encrypted documents are rendered by pdf.js only after explicit consent. */
+const pdfText=(en,hi)=>localStorage.getItem('tmt-lang')==='hi'?hi:en;
 async function loadPdfForStandalone(file){
- if(file.size>100*1024*1024)throw new Error('This PDF is very large (over 100 MB). Please use a smaller file.');
+ if(file.size>100*1024*1024)throw new Error(pdfText('This PDF is very large (over 100 MB). Please use a smaller file.','यह PDF बहुत बड़ी है (100 MB से अधिक)। छोटी फ़ाइल इस्तेमाल करें।'));
  const bytes=await file.arrayBuffer();try{return await PDFLib.PDFDocument.load(bytes.slice(0));}catch(err){
-  if(!/encrypt|password/i.test(String(err?.message||'')))throw new Error('This PDF is damaged or unsupported.');
-  if(!confirm('This PDF is password-protected. Converting pages to images means text will no longer be selectable and the file may become larger. Only copy files you are authorised to use. Continue?'))throw new Error('Password-protected PDF was skipped.');
-  await loadPdfJs();let pdf=null,password='';for(let attempt=0;attempt<3&&!pdf;attempt++){try{pdf=await pdfjsLib.getDocument({data:bytes.slice(0),...(password?{password}:{})}).promise;}catch(e){if(e?.name!=='PasswordException'&&!/password/i.test(String(e?.message||'')))throw new Error('The PDF could not be read.');password=prompt('Enter the PDF password (Cancel to stop):');if(password===null)throw new Error('Password was not entered.');}}
-  if(!pdf)throw new Error('The password was incorrect or the PDF could not be opened.');
+  if(!/encrypt|password/i.test(String(err?.message||'')))throw new Error(pdfText('This PDF is damaged or unsupported.','यह PDF खराब या असमर्थित है।'));
+  if(!confirm(pdfText('This PDF is password-protected. Converting pages to images means text will no longer be selectable and the file may become larger. Only copy files you are authorised to use. Continue?','यह PDF पासवर्ड से सुरक्षित है। पेज इमेज में बदलने पर टेक्स्ट selectable नहीं रहेगा और फ़ाइल बड़ी हो सकती है। केवल वही फ़ाइल कॉपी करें जिसकी अनुमति है। आगे बढ़ें?')))throw new Error(pdfText('Password-protected PDF was skipped.','पासवर्ड-सुरक्षित PDF छोड़ दी गई।'));
+  await loadPdfJs();let pdf=null,password='';for(let attempt=0;attempt<3&&!pdf;attempt++){try{pdf=await pdfjsLib.getDocument({data:bytes.slice(0),...(password?{password}:{})}).promise;}catch(e){if(e?.name!=='PasswordException'&&!/password/i.test(String(e?.message||'')))throw new Error(pdfText('The PDF could not be read.','PDF पढ़ी नहीं जा सकी।'));password=prompt(pdfText('Enter the PDF password (Cancel to stop):','PDF पासवर्ड दर्ज करें (रोकने के लिए Cancel दबाएं):'));if(password===null)throw new Error(pdfText('Password was not entered.','पासवर्ड दर्ज नहीं किया गया।'));}}
+  if(!pdf)throw new Error(pdfText('The password was incorrect or the PDF could not be opened.','पासवर्ड गलत है या PDF नहीं खुली।'));
   const out=await PDFLib.PDFDocument.create();for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),base=page.getViewport({scale:1}),scale=Math.min(1.5,2400/Math.max(base.width,base.height)),vp=page.getViewport({scale}),canvas=document.createElement('canvas');canvas.width=Math.ceil(vp.width);canvas.height=Math.ceil(vp.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.84));if(!blob)throw new Error('A PDF page could not be rendered.');const img=await out.embedJpg(await blob.arrayBuffer()),p=out.addPage([img.width,img.height]);p.drawImage(img,{x:0,y:0,width:img.width,height:img.height});canvas.width=canvas.height=1;}return out;
  }
 }
