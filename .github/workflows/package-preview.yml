@@ -1,6 +1,7 @@
 name: Package TheMaxTool preview ZIP
 # Builds a clean archive of tracked preview files only.
 # The archive includes the validated fixes from the current preview branch.
+# Includes the bilingual encrypted-PDF recovery messages.
 
 on:
   push:
