@@ -36,7 +36,7 @@
       "name": "What happens to transparency when converting PNG to JPG?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "JPG does not support transparent pixels. Transparent areas must be displayed against a solid background in the JPG output."
+        "text": "JPG cannot store transparency, and this converter also uses a white canvas for PNG output. Transparent areas therefore appear white in both JPEG and PNG downloads; the converter does not preserve alpha transparency."
       }
     },
     {
@@ -44,7 +44,7 @@
       "name": "Which format is better for a logo?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "PNG is often suitable when you need a transparent background or crisp graphic edges. Follow the exact format requirement of the destination."
+        "text": "PNG is often suitable for crisp graphic edges, but this converter does not preserve transparent backgrounds. If transparency is required, use an alpha-preserving image editor or converter. Follow the exact format requirement of the destination."
       }
     },
     {
@@ -74,11 +74,11 @@
 <section class="panel"><h2>Open JPG ↔ PNG Converter</h2><p>Use the interactive JPG ↔ PNG Converter on TheMaxTool. The tool opens in the main workspace and is designed for mobile and desktop browsers.</p><a class="primary" href="./?tool=convert#tools">Open JPG ↔ PNG Converter →</a><p class="muted">If it does not open automatically, find JPG ↔ PNG Converter in the tool list on the homepage.</p></section>
 <article>
 <h2>About JPG and PNG conversion</h2>
-<p>The JPG / PNG Converter changes an image between two widely used formats. JPG is commonly chosen for photographs because lossy compression can produce relatively small files. PNG is often useful for screenshots, diagrams, logos and images that need transparency. The formats are not interchangeable in every situation: converting a JPG to PNG does not restore detail lost during JPG compression, and converting a transparent PNG to JPG requires the transparent area to become a solid background.</p>
+<p>The JPG / PNG Converter exports an image as JPEG or PNG. JPG is commonly chosen for photographs because lossy compression can produce relatively small files. PNG is often useful for screenshots, diagrams and logos. However, this converter draws the image onto a white canvas before export, so transparent areas become white in the output—even when PNG is selected. It therefore does not preserve transparent backgrounds. Converting a JPG to PNG also does not restore detail lost during JPG compression.</p>
 <h2>How to convert an image</h2>
-<ol><li>Select a JPG or PNG image in the tool workspace.</li><li>Choose the output format supported by the converter.</li><li>Check the preview, especially transparent areas, fine text and colour edges.</li><li>Convert and save the output file to your device.</li><li>Open the saved file and confirm its format, appearance and file size.</li></ol>
+<ol><li>Open the JPG / PNG Converter from the homepage tool list.</li><li>Choose an image from your device. The image picker is intended for common image formats such as JPG, PNG and WebP.</li><li>Choose JPEG or PNG as the output format.</li><li>Review the live preview, including the white background behind any transparent areas.</li><li>Use Download Ready Image, then open the saved file to check its appearance, dimensions and file size.</li></ol>
 <h2>When should you choose JPG or PNG?</h2>
-<p>JPG is often practical for ordinary photographs where a smaller file is important and a little compression is acceptable. PNG is useful when sharp edges, text, flat colours or transparent backgrounds matter. A logo placed over different coloured backgrounds may need transparency, so PNG is often the safer choice. A photograph for a portal may be requested specifically as JPG. Follow the portal's stated format instead of selecting a format only because its extension looks familiar.</p>
+<p>JPG is often practical for ordinary photographs where a smaller file is important and a little compression is acceptable. PNG can be useful for sharp edges, text and flat colours, while JPG is often practical for photographs. Important limitation: this converter flattens transparent pixels onto white before creating either output format. If your logo or graphic must retain a transparent background, do not use this converter for that file; use an alpha-preserving workflow instead. A photograph for a portal may be requested specifically as JPG. Follow the portal's stated format.</p>
 <h2>Frequently asked questions</h2>
 <h3>1. Does JPG to PNG improve image quality?</h3><p>No. Converting a JPG to PNG changes the file format but cannot recover detail already removed by JPG compression.</p>
 <h3>2. Does PNG always have a smaller file size?</h3><p>No. PNG files can be larger than JPG files for photographs. File size depends on the image and compression method.</p>
@@ -92,9 +92,9 @@
 <h2>Understand the trade-off before converting</h2>
 <p>JPG normally uses lossy compression, which means some image information may be discarded to reduce file size. Re-saving a JPG repeatedly can introduce additional visible artefacts, especially around text, sharp edges and high-contrast areas. PNG uses lossless compression for its stored pixel data, but a PNG created from a low-quality JPG still contains the same limited visual detail. A format conversion is not an image restoration process.</p>
 <h2>Check transparency and colour</h2>
-<p>If an image contains a transparent background, preview it against a contrasting surface before conversion. A JPG cannot preserve transparency, so the background will become opaque. For screenshots, charts and text-heavy graphics, inspect small lettering and thin lines after conversion. For photographs, compare the visual result and file size rather than assuming one format is always best.</p>
+<p>If an image contains transparent pixels, this converter places them on white before export. This happens for both JPEG and PNG output, so the downloaded PNG will not retain a transparent background. For logos or graphics that must remain transparent, choose a different tool that explicitly preserves alpha transparency. For screenshots, charts and text-heavy graphics, inspect small lettering and thin lines after conversion. For photographs, compare the visual result and file size rather than assuming one format is always best.</p>
 <h2>Common mistakes</h2>
-<ul><li>Renaming a file extension without actually converting the image.</li><li>Assuming PNG will always reduce a photograph's file size.</li><li>Expecting conversion to restore details lost in a compressed source.</li><li>Forgetting that JPG does not retain transparent pixels.</li><li>Submitting a format that does not match the portal's instructions.</li></ul>
+<ul><li>Renaming a file extension without actually converting the image.</li><li>Assuming PNG will always reduce a photograph's file size.</li><li>Expecting conversion to restore details lost in a compressed source.</li><li>Assuming this converter preserves transparency in PNG output; it currently flattens transparent areas onto white.</li><li>Submitting a format that does not match the portal's instructions.</li></ul>
 <h2>Safe file handling</h2>
 <p>Keep the original image until you have checked the converted file. Use clear filenames so you can distinguish the source from the output. If a portal limits both format and file size, verify both properties after conversion; one does not guarantee the other. Avoid processing confidential images on devices or services you do not trust.</p>
 <h2>Content review</h2><p>Content reviewed: 9 December 2026. Format support and output appearance can vary with the browser and source image.</p>
