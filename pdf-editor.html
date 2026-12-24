@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PDF Editor Online Free | TheMaxTool</title>
-<meta name="description" content="Edit PDF text online free. Click any text to edit, add signature, whiteout or highlight. No upload, no signup, works in your browser.">
+<meta name="description" content="Add text, cover or highlight PDF content, and place a signature image in your browser. Learn the editor's text, font, privacy and redaction limitations before saving.">
 <link rel="canonical" href="https://themaxtool.com/pdf-editor.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Free PDF Editor Online – Edit Text, Sign & Whiteout">
@@ -141,7 +141,7 @@ header{padding:12px 14px}.logo{font-size:19px}header>div{width:100%;justify-cont
 <div class="upload-wrap" id="uploadBox">
   <div style="font-size:44px;margin-bottom:10px">📄</div>
   <h1 style="margin:0 0 8px;font-size:26px">Free Online PDF Editor</h1>
-  <p style="color:var(--muted);margin:0 auto;max-width:460px">Click directly on <b>existing PDF text</b> to edit or delete it, add new text, insert your signature or stamp, and whiteout mistakes. 100% free &amp; private.</p>
+  <p style="color:var(--muted);margin:0 auto;max-width:460px">Select detected PDF text to cover it with a white box and place replacement text, add new text, insert a signature image, highlight or add a whiteout shape. Processing runs in your browser.</p>
   <input type="file" id="pdfUpload" accept="application/pdf" class="hidden">
   <button class="upload-btn" onclick="document.getElementById('pdfUpload').click()">Choose PDF File</button>
   <div style="margin-top:16px;font-size:12px;color:var(--muted)">🔒 Private &amp; Secure • Files never leave your device</div>
@@ -157,18 +157,20 @@ header{padding:12px 14px}.logo{font-size:19px}header>div{width:100%;justify-cont
 </div>
 
 <section class="seo" id="seoContent">
-  <h2>How to edit a PDF online</h2>
+  <h2>How to make changes to a PDF</h2>
   <ol>
-    <li>Click <b>Choose PDF File</b> and select your PDF.</li>
-    <li>Click any existing text to edit it, or click empty space to add new text.</li>
-    <li>Use Whiteout, Highlight or Add Sign / Image as needed.</li>
-    <li>Press <b>Apply Changes &amp; Download PDF</b> to save your edited file.</li>
+    <li>Click <b>Choose PDF File</b> and select a PDF that is not password-protected or damaged.</li>
+    <li>Wait for the selected page to render. Use the page controls to move between pages.</li>
+    <li>To replace detected text visually, click its text box and type the replacement. The editor covers the old area with white and draws new text over it; it does not rewrite the original text object.</li>
+    <li>To add text, click an empty area. Use the font size and colour controls for the selected text.</li>
+    <li>Choose <b>Add Sign / Image</b> to insert a signature or other image, then move or resize it. Use <b>Highlight</b> or <b>Whiteout</b> to place a coloured or white overlay.</li>
+    <li>Click <b>Apply Changes &amp; Download PDF</b>. Open the downloaded file and inspect every changed page.</li>
   </ol>
 
   <h2>Frequently asked questions</h2>
   <h3>Is this PDF editor free?</h3><p>Yes. You can open the editor without creating an account. The size and complexity of a PDF may affect performance.</p>
-  <h3>Are my PDF files uploaded?</h3><p>The page processes the selected PDF in your browser. The PDF itself is not sent to TheMaxTool's server by this editor.</p>
-  <h3>Can I add a signature?</h3><p>Yes. Use Add Sign / Image to select a signature image, then position and resize it on the page.</p>
+  <h3>Are my PDF files uploaded?</h3><p>The editor reads and processes the selected PDF in your browser; its editing code does not upload the PDF to TheMaxTool's server. The page does load supporting software libraries from third-party CDNs, and Hindi text may trigger a font download from a third-party host. Consider this when working with confidential documents.</p>
+  <h3>Can I add a signature?</h3><p>Yes. Use Add Sign / Image to select an image, then position and resize it. This inserts a visual image only; it is not a certificate-based cryptographic digital signature.</p>
   <h3>Does it work on a phone?</h3><p>You can use the editor in a modern mobile browser. Smaller screens can make precise placement harder.</p>
   <h3>Is an inserted signature a digital certificate signature?</h3><p>No. An image of a signature is a visual mark, not a certificate-based cryptographic digital signature.</p>
 
@@ -618,14 +620,17 @@ document.getElementById('applySaveBtn').onclick = async () => {
 <style>.breadcrumbs{font-size:13px;color:#64748b;margin:12px 20px}.breadcrumbs a{color:#4f46e5}.seo-extra{max-width:900px;margin:24px auto;padding:20px;background:#fff;border:1px solid #cbd5e1;border-radius:16px;line-height:1.7}.seo-extra h2{margin-top:20px}</style><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="./">Home</a> › <a href="./#tools">PDF Tools</a> › <span aria-current="page">PDF Editor</span></nav><section class="seo-extra">
 <h2>How to edit a PDF in your browser</h2>
 <ol><li>Choose a PDF file from your device and wait for the pages to render.</li><li>Select the page and choose an available action, such as adding text, a signature image or a highlight.</li><li>Position the change carefully and review the page at normal size.</li><li>Save a new PDF copy and open the downloaded file to check the result.</li></ol>
-<h2>What this PDF editor is useful for</h2>
-<p>A browser-based PDF editor can help with small document adjustments, annotations and placing a visual signature image. It may be useful when preparing a draft form, adding a note to a document or marking a page for review. It is not a replacement for professional desktop publishing software when a PDF has a complex layout, unusual fonts, interactive form fields or extensive scanned content. Keep the original file unchanged so that you can return to it if an edit is misplaced.</p>
+<h2>What this PDF editor can and cannot change</h2>
+<p>The editor can detect selectable text exposed by the PDF text layer, add new text, place images, and draw whiteout or highlight overlays. When you edit detected text, the editor visually covers its original area with a white rectangle and draws replacement text on top. This is an overlay technique, not a direct rewrite of the original PDF text object. It may not match the original font, spacing, background or layout perfectly.</p>
+<p>Scanned pages are usually images rather than selectable text, so the editor cannot automatically recognise or rewrite their words with OCR. It also does not provide full editing of interactive form fields or complex page layouts. Keep the original PDF and compare the saved copy carefully.</p>
 <h2>What to check before sharing</h2>
 <p>PDF files can contain selectable text, vector artwork, embedded images or scanned page pictures. A scanned page is usually stored as an image, so its original text may not be directly editable. Fonts and page layouts can also render differently across browsers. After saving, open the exported PDF and compare every edited page with the original. Check page order, text alignment, image placement and whether any content has shifted.</p>
+<h2>Text, fonts and language support</h2>
+<p>The current editor supports Latin text and Hindi in Devanagari when its Hindi font dependency loads successfully. Other writing systems and emoji are not supported for newly added or replacement text. The replacement text may look different from the original because the editor uses its own font and size controls. Review the exported PDF on the device and software that will receive it.</p>
 <h2>Privacy and signature limitations</h2>
-<p>The editing workflow runs in your browser using client-side PDF libraries, although supporting libraries may load from third-party content delivery networks. Avoid using a shared or public computer for confidential documents. Adding a signature image creates a visual mark; it is not the same as a certificate-based digital signature and may not satisfy an authority that requires cryptographic signing. Use a suitable official signing process whenever the receiving organisation requires one.</p>
+<p>The selected PDF is processed in your browser using client-side PDF libraries. Supporting libraries load from third-party content delivery networks, and the Hindi font is fetched from a third-party host when needed. Avoid using a shared or public computer for confidential documents. Adding a signature image creates a visual mark; it is not a certificate-based digital signature and may not satisfy an authority that requires cryptographic signing. Use an official signing process whenever the receiving organisation requires one.</p>
 <h2>Important note about whiteout and redaction</h2>
-<p>A whiteout shape may cover text visually, but covering content is not secure redaction. Original information may remain embedded in the PDF and could still be recovered. Do not use a visual cover to remove passwords, account details, identity information or other confidential content. Use a dedicated redaction tool that permanently removes the underlying data, then verify the resulting document before sharing it.</p>
+<p>A whiteout shape and the white box used for text replacement only cover content visually. They do not securely remove the underlying information; original text may remain embedded in the PDF and could still be recovered or exposed. Do not use this editor to redact passwords, account details, identity information or other confidential content. Use a dedicated redaction tool that permanently removes underlying data, then verify the result before sharing it.</p>
 <h2>Related tools and guide</h2>
 <p>For image changes, try the <a href="./image-compressor.html">Image Compressor</a> or <a href="./image-to-pdf.html">Image to PDF</a> tool. Read the <a href="./pdf-tools-guide.html">PDF tools guide</a> for more browser-based document workflows.</p>
 <p class="muted" style="font-size:12px">Content reviewed: 9 December 2026.</p>
