@@ -231,7 +231,8 @@ header{padding:12px 14px}.logo{font-size:19px}header>div{width:100%;justify-cont
 
 
 <script>
-document.getElementById('yr').textContent = new Date().getFullYear();
+const yearEl = document.getElementById('yr');
+if (yearEl) yearEl.textContent = new Date().getFullYear();
 if (window.pdfjsLib) {
   pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
 }
