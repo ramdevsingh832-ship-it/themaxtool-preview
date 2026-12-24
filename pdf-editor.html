@@ -190,8 +190,10 @@ header{padding:12px 14px}.logo{font-size:19px}header>div{width:100%;justify-cont
   <div style="font-size:44px;margin-bottom:10px">📄</div>
   <h1 style="margin:0 0 8px;font-size:26px">Free Online PDF Editor</h1>
   <p style="color:var(--muted);margin:0 auto;max-width:460px">Select detected PDF text to cover it with a white box and place replacement text, add new text, insert a signature image, highlight or add a whiteout shape. Processing runs in your browser.</p>
-  <input type="file" id="pdfUpload" accept="application/pdf" class="hidden">
-  <button type="button" class="upload-btn" id="choosePdfBtn">Choose PDF File</button><p id="pdfUploadStatus" role="status" aria-live="polite" style="margin:12px auto 0;max-width:460px;color:var(--muted);font-size:13px"></p>
+  <label class="upload-btn" for="pdfUpload">Choose PDF File
+    <input type="file" id="pdfUpload" accept=".pdf,application/pdf" aria-label="Choose PDF file" style="position:absolute;width:1px;height:1px;opacity:0.01;overflow:hidden">
+  </label>
+  <p id="pdfUploadStatus" role="status" aria-live="polite" style="margin:12px auto 0;max-width:460px;color:var(--muted);font-size:13px"></p>
   <div style="margin-top:16px;font-size:12px;color:var(--muted)">🔒 Private &amp; Secure • Files never leave your device</div>
 </div>
 
@@ -239,7 +241,7 @@ const pageDims = {};
 
 const pdfUpload = document.getElementById('pdfUpload');
 const uploadStatus = document.getElementById('pdfUploadStatus');
-document.getElementById('choosePdfBtn').addEventListener('click', () => pdfUpload.click());
+
 const canvas = document.getElementById('pdfCanvas');
 const ctx = canvas.getContext('2d');
 const stage = document.getElementById('pageStage');
