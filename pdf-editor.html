@@ -447,7 +447,7 @@ async function extractClickableText(page, viewport) {
         const editor = document.querySelector(`[data-id="${newId}"] .el-text`);
         if (editor) {
           editor.focus();
-          editor.setSelectionRange(editor.value.length, editor.value.length);
+          document.execCommand('selectAll', false, null);
         }
       }, 20);
     };
