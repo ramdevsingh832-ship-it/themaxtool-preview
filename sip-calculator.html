@@ -49,6 +49,14 @@
     },
     {
       "@type": "Question",
+      "name": "How does the calculator convert the annual return?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It divides the entered annual percentage by 12 to get a nominal monthly rate. It also assumes contributions are made at the beginning of each month. A calculator using a different rate-conversion or contribution-timing convention may show a different estimate."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Can I change the monthly amount and duration?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -75,10 +83,11 @@
 <h2>What is a SIP calculator?</h2>
 <p>A Systematic Investment Plan (SIP) is a way to invest a chosen amount at regular intervals, often monthly, in a mutual fund. A SIP calculator estimates how a series of contributions might grow over a selected period when you enter an assumed rate of return. It can help compare contribution amounts and time horizons, but it cannot predict market performance or promise a final corpus. Mutual fund investments are subject to market risk.</p>
 <h2>How the SIP future-value formula works</h2>
-<p>A common monthly SIP illustration assumes each contribution is invested at the end of a month and earns a constant periodic return thereafter. One version of the formula is FV = P × (((1 + i)<sup>n</sup> − 1) ÷ i) × (1 + i), where P is the monthly contribution, i is the assumed monthly return as a decimal and n is the total number of monthly instalments. The final (1 + i) factor represents an assumption that contributions are made at the beginning of each period; calculators that assume end-of-month contributions may omit that factor.</p>
-<p>Different calculators may convert an annual expected return into a monthly rate in different ways. A compounded conversion is i = (1 + annual return)<sup>1/12</sup> − 1, while a simple nominal conversion often uses annual rate divided by 12. The result depends on the convention used. SEBI's <a href="https://investor.sebi.gov.in/calculators/sip_calculator.html" target="_blank" rel="noopener">SIP calculator</a> describes these outputs as illustrations and notes that market returns are not fixed or predictable. Review the assumptions used by any calculator before comparing results.</p>
+<p>This calculator uses a monthly SIP formula that assumes each contribution is invested at the beginning of the month and earns the assumed monthly return for that period. Its formula is FV = P × (((1 + i)<sup>n</sup> − 1) ÷ i) × (1 + i), where P is the monthly contribution, i is the assumed monthly return as a decimal and n is the total number of monthly instalments. The final (1 + i) factor represents the beginning-of-month contribution assumption. If the monthly rate is zero, the estimated value is simply the total of all contributions.</p>
+<p>This calculator converts the entered annual expected return to a monthly rate by dividing the percentage by 12 and then by 100 (i = annual rate ÷ 1200). This is a nominal monthly-rate assumption, not an effective annual compounding conversion. Other calculators may use a compounded conversion, so results can differ when assumptions are not the same. SEBI's <a href="https://investor.sebi.gov.in/calculators/sip_calculator.html" target="_blank" rel="noopener">SIP calculator</a> describes these outputs as illustrations and notes that market returns are not fixed or predictable. Review the assumptions used by any calculator before comparing results.</p>
 <h2>How to use the SIP calculator</h2>
-<ol><li>Open the interactive SIP calculator using the button above.</li><li>Enter a monthly amount that you could reasonably continue investing.</li><li>Enter an assumed annual return for illustration, not as a guaranteed rate.</li><li>Choose the number of years you want to examine.</li><li>Review the total contributions and estimated future value, then try a different amount or period to compare scenarios.</li></ol>
+<ol><li>Open the interactive SIP calculator using the button above.</li><li>Enter the monthly SIP amount in rupees.</li><li>Enter an assumed annual return percentage for illustration, not as a guaranteed rate.</li><li>Enter the investment period in whole years.</li><li>Review Estimated Value, Invested and Est. Returns. Change one input at a time to compare scenarios.</li></ol>
+<h2>How this calculator estimates the SIP value</h2><p>The calculator multiplies the entered number of years by 12 to get the number of monthly instalments. It uses the entered annual return divided by 1,200 as the monthly rate and applies the beginning-of-month contribution formula described above. The result displays three figures: Estimated Value, Invested (monthly amount × number of instalments) and Est. Returns (estimated value minus total contributions). These are projections based on a constant assumed rate, not actual account or mutual fund values.</p>
 <h2>Why time and regularity matter</h2>
 <p>Regular contributions add money to the investment over time. A longer period gives earlier contributions more time to experience market growth or loss. Increasing the monthly amount can raise the projected value, but it also requires a larger ongoing commitment. Do not choose a contribution that prevents you from meeting essential expenses or maintaining an emergency reserve.</p>
 <h2>Understand the risks</h2>
@@ -87,6 +96,7 @@
 <h3>Are SIP returns guaranteed?</h3><p>No. SIPs in mutual funds are market-linked and the value can rise or fall.</p>
 <h3>Does the calculator predict a fund's actual value?</h3><p>No. It applies assumptions to a formula; actual performance will differ from a constant-rate illustration.</p>
 <h3>Does the estimate include taxes and fund expenses?</h3><p>A basic SIP estimate may not include tax, expense ratios, exit loads or every scheme-specific charge.</p>
+<h3>How does the calculator convert the annual return?</h3><p>It divides the entered annual percentage by 12 to get a nominal monthly rate. It also assumes contributions are made at the beginning of each month. A calculator using a different rate-conversion or contribution-timing convention may show a different estimate.</p>
 <h3>Can I change the monthly amount and duration?</h3><p>Yes. Try different assumptions to compare illustrations, while keeping each scenario realistic for your budget.</p>
 <h3>Where can I learn about SIP risk?</h3><p>Read investor education material and scheme documents, including SEBI's investor resources, before making an investment decision.</p>
 <h2>Related tools</h2><p>Explore the <a href="./emi-calculator.html">EMI Calculator</a> for loan instalments and the <a href="./gst-calculator.html">GST Calculator</a> for tax arithmetic.</p>
