@@ -375,87 +375,98 @@ async function extractClickableText(page, viewport) {
   detectLayer.innerHTML = '';
   detectedBlocks = [];
   const textContent = await page.getTextContent();
+  const measureCanvas = document.createElement('canvas');
+  const measureCtx = measureCanvas.getContext('2d');
 
-  // Use PDF.js text items as individual hit targets instead of merging a whole
-  // line into one large dashed rectangle. Each target maps to a real text run
-  // exposed by the PDF text layer; scanned/image-only text is not selectable.
-  const runs = textContent.items.map((item, idx) => {
-    if (!item.str || !item.str.trim()) return null;
+  // Split each PDF.js text run into individual words. PDF.js often returns a
+  // whole sentence as one run, so a run-sized hit target is too broad.
+  textContent.items.forEach((item, idx) => {
+    if (!item.str || !item.str.trim()) return;
     const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
     const fontHeight = Math.max(1, Math.hypot(tx[2], tx[3]));
-    const width = Math.max(2, item.width * scale);
-    const x = tx[4];
-    const y = tx[5] - fontHeight;
+    const runWidth = Math.max(2, item.width * scale);
+    const runX = tx[4];
+    const runY = tx[5] - fontHeight;
     const style = textContent.styles && textContent.styles[item.fontName] ? textContent.styles[item.fontName] : {};
-    return {
-      idx, str: item.str, x, y, width, height: fontHeight,
-      fontFamily: String(style.fontFamily || item.fontName || '')
-    };
-  }).filter(Boolean);
+    const fontFamily = String(style.fontFamily || item.fontName || 'Arial');
+    const fontBold = /bold|black|heavy|demi|semibold/i.test(fontFamily);
+    const fontItalic = /italic|oblique/i.test(fontFamily);
+    const fontCss = `${fontItalic ? 'italic ' : ''}${fontBold ? 'bold ' : ''}${Math.max(1, fontHeight)}px "${fontFamily.replace(/["\\\\]/g, '')}"`;
+    measureCtx.font = fontCss;
 
-  runs.forEach(run => {
-    const blockId = `p${currentPage}_run${run.idx}`;
-    const fontBold = /bold|black|heavy|demi|semibold/i.test(run.fontFamily);
-    const fontItalic = /italic|oblique/i.test(run.fontFamily);
-    const bounds = {
-      x: run.x - 1,
-      y: run.y - 1,
-      w: run.width + 2,
-      h: Math.max(run.height * 1.45, 14)
-    };
-    detectedBlocks.push({ blockId, str: run.str, ...bounds, fontFamily: run.fontFamily, fontBold, fontItalic });
-    if (items.some(it => it.sourceBlockId === blockId)) return;
+    const tokens = item.str.match(/\\S+|\\s+/g) || [];
+    const measured = tokens.map(token => Math.max(0.1, measureCtx.measureText(token).width));
+    const measuredTotal = measured.reduce((sum, width) => sum + width, 0) || 1;
+    const widthScale = runWidth / measuredTotal;
+    let cursorX = runX;
 
-    const hit = document.createElement('div');
-    hit.className = 'pdf-detected';
-    hit.setAttribute('role', 'button');
-    hit.setAttribute('tabindex', '0');
-    hit.setAttribute('aria-label', 'Select PDF text: ' + run.str.slice(0, 100));
-    hit.title = 'Select text: ' + run.str;
-    hit.style.left = bounds.x + 'px';
-    hit.style.top = bounds.y + 'px';
-    hit.style.width = Math.max(bounds.w, 8) + 'px';
-    hit.style.height = bounds.h + 'px';
+    tokens.forEach((token, tokenIndex) => {
+      const tokenWidth = measured[tokenIndex] * widthScale;
+      const tokenX = cursorX;
+      cursorX += tokenWidth;
+      if (!token.trim()) return;
 
-    const selectRun = ev => {
-      if (ev) ev.stopPropagation();
-      const newId = Date.now() + run.idx;
-      items.push({
-        id: newId,
-        sourceBlockId: blockId,
-        page: currentPage,
-        type: 'text',
-        isReplacement: true,
-        origX: bounds.x,
-        origY: bounds.y,
-        origW: bounds.w,
-        origH: bounds.h,
-        x: bounds.x,
-        y: bounds.y,
-        text: run.str,
-        size: Math.max(8, Math.round(run.height)),
-        fontFamily: run.fontFamily,
-        fontBold,
-        fontItalic,
-        color: document.getElementById('fontColor').value
+      const blockId = `p${currentPage}_run${idx}_word${tokenIndex}`;
+      const bounds = {
+        x: tokenX - 1,
+        y: runY - 1,
+        w: Math.max(5, tokenWidth + 2),
+        h: Math.max(fontHeight * 1.45, 14)
+      };
+      detectedBlocks.push({ blockId, str: token, ...bounds, fontFamily, fontBold, fontItalic });
+      if (items.some(existing => existing.sourceBlockId === blockId)) return;
+
+      const hit = document.createElement('div');
+      hit.className = 'pdf-detected';
+      hit.setAttribute('role', 'button');
+      hit.setAttribute('tabindex', '0');
+      hit.setAttribute('aria-label', 'Select PDF word: ' + token);
+      hit.title = 'Select word: ' + token;
+      hit.style.left = bounds.x + 'px';
+      hit.style.top = bounds.y + 'px';
+      hit.style.width = bounds.w + 'px';
+      hit.style.height = bounds.h + 'px';
+
+      const selectWord = ev => {
+        if (ev) ev.stopPropagation();
+        const newId = Date.now() + idx + tokenIndex;
+        items.push({
+          id: newId,
+          sourceBlockId: blockId,
+          page: currentPage,
+          type: 'text',
+          isReplacement: true,
+          origX: bounds.x,
+          origY: bounds.y,
+          origW: bounds.w,
+          origH: bounds.h,
+          x: bounds.x,
+          y: bounds.y,
+          text: token,
+          size: Math.max(8, Math.round(fontHeight)),
+          fontFamily,
+          fontBold,
+          fontItalic,
+          color: document.getElementById('fontColor').value
+        });
+        selectedId = newId;
+        document.getElementById('fontSize').value = Math.max(8, Math.round(fontHeight));
+        hit.remove();
+        renderOverlay();
+        setTimeout(() => {
+          const editor = document.querySelector(`[data-id="${newId}"] .el-text`);
+          if (editor) {
+            editor.focus();
+            document.execCommand('selectAll', false, null);
+          }
+        }, 20);
+      };
+      hit.addEventListener('click', selectWord);
+      hit.addEventListener('keydown', ev => {
+        if (ev.key === 'Enter' || ev.key === ' ') selectWord(ev);
       });
-      selectedId = newId;
-      document.getElementById('fontSize').value = Math.max(8, Math.round(run.height));
-      hit.remove();
-      renderOverlay();
-      setTimeout(() => {
-        const editor = document.querySelector(`[data-id="${newId}"] .el-text`);
-        if (editor) {
-          editor.focus();
-          document.execCommand('selectAll', false, null);
-        }
-      }, 20);
-    };
-    hit.addEventListener('click', selectRun);
-    hit.addEventListener('keydown', ev => {
-      if (ev.key === 'Enter' || ev.key === ' ') selectRun(ev);
+      detectLayer.appendChild(hit);
     });
-    detectLayer.appendChild(hit);
   });
 }
 
