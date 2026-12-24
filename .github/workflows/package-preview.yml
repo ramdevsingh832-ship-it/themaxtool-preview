@@ -1,0 +1,27 @@
+name: Package TheMaxTool preview ZIP
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/package-preview.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out preview repository
+        uses: actions/checkout@v4
+      - name: Create preview ZIP
+        run: zip -r TheMaxTool-Preview.zip . -x ".git/*" ".github/workflows/package-preview.yml"
+      - name: Upload preview ZIP
+        uses: actions/upload-artifact@v4
+        with:
+          name: TheMaxTool-Preview
+          path: TheMaxTool-Preview.zip
+          if-no-files-found: error
+          retention-days: 7
