@@ -505,7 +505,7 @@ document.getElementById('nextPage').onclick = () => { if (currentPage < totalPag
 
 // Click or tap empty space on the PDF page to place a new element
 stage.addEventListener('click', e => {
-  if (e.target.closest('.el-item') || e.target.closest('.pdf-detected')) return;
+  if (e.target.closest('.el-item') || e.target.closest('.text-detect-layer') || e.target.closest('.pdf-detected')) return;
   const rect = stage.getBoundingClientRect();
   const x = e.clientX - rect.left - stage.clientLeft;
   const y = e.clientY - rect.top - stage.clientTop;
