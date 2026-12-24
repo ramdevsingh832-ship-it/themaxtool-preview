@@ -86,17 +86,53 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
 }
 </script>
+<link rel="stylesheet" href="./emi-tool.css">
 </head>
 <body>
 <header><div class="wrap"><a href="./">TheMaxTool</a><span style="float:right"><a href="./#tools">All Tools</a></span></div></header>
 <main class="wrap">
 <section class="hero"><p style="color:#4f46e5;font-weight:bold">FREE ONLINE TOOL</p><h1>Attendance Calculator</h1><p class="muted">Calculate attendance percentage with a simple browser-based workflow.</p></section>
-<section class="panel"><h2>Open Attendance Calculator</h2><p>Use the interactive Attendance Calculator on TheMaxTool. The tool opens in the main workspace and is designed for mobile and desktop browsers.</p><a class="primary" href="./?tool=attendance#tools">Open Attendance Calculator →</a><p class="muted">If it does not open automatically, find Attendance Calculator in the tool list on the homepage.</p></section>
+<section class="panel emi-tool" aria-labelledby="attendanceToolTitle">
+<h2>Calculate Your Attendance</h2>
+<p class="emi-intro">Enter classes held, classes attended and your institution's target percentage.</p>
+<div class="emi-layout">
+<form class="emi-inputs" id="attendanceForm" novalidate>
+<label class="emi-field" for="attendanceHeld">Total classes held
+<input id="attendanceHeld" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 72" required>
+</label>
+<label class="emi-field" for="attendanceAttended">Classes attended
+<input id="attendanceAttended" type="number" inputmode="numeric" min="0" step="1" placeholder="e.g. 60" required>
+</label>
+<label class="emi-field" for="attendanceTarget">Required attendance (%)
+<input id="attendanceTarget" type="number" inputmode="decimal" min="0.01" max="100" step="0.01" value="75" required>
+</label>
+<div class="emi-actions">
+<button class="emi-calculate" type="submit">Calculate Attendance</button>
+<button class="emi-reset" id="attendanceReset" type="button">Reset</button>
+</div>
+<p class="emi-error" id="attendanceError" role="alert" aria-live="polite" hidden></p>
+</form>
+<div class="emi-results" aria-live="polite">
+<h3>Your attendance result</h3>
+<p class="emi-placeholder" id="attendancePlaceholder">Enter your class counts to see the current percentage and target estimate.</p>
+<div id="attendanceOutput" hidden>
+<div class="emi-result-main"><span class="emi-result-label">Current attendance</span><strong class="emi-result-value" id="attendancePercent">—</strong></div>
+<div class="emi-stat-list">
+<div class="emi-stat"><span>Classes held</span><strong id="attendanceShownHeld">—</strong></div>
+<div class="emi-stat"><span>Classes attended</span><strong id="attendanceShownAttended">—</strong></div>
+<div class="emi-stat"><span>Target attendance</span><strong id="attendanceShownTarget">—</strong></div>
+<div class="emi-stat"><span>Target guidance</span><strong id="attendanceGuidance">—</strong></div>
+</div>
+</div>
+<p class="emi-disclaimer">Estimate only. Institutional rules, subject-wise attendance and approved leave may affect the official record.</p>
+</div>
+</div>
+</section>
 <article>
 <h2>About Attendance Calculator</h2>
 <p>Attendance Calculator helps estimate the percentage of classes attended from the total classes held and the classes you attended. It can also help answer a practical question: how many more classes may you need to attend to reach a target percentage, if the calculator provides that result. Students can use it to plan ahead, but the number is only an estimate based on the inputs. Your college, school, university or examination authority decides how attendance is recorded and which rules apply.</p>
 <h2>How to calculate attendance</h2>
-<ol><li>Enter the total number of classes held so far.</li><li>Enter the number of classes you attended.</li><li>Set the required attendance percentage, such as the target stated by your institution.</li><li>Review the calculated percentage and any additional classes estimate shown.</li><li>Compare the result with your official attendance portal or department record.</li></ol>
+<ol><li>Enter the total classes held, classes attended and your target percentage in the calculator above.</li><li>Enter the number of classes you attended.</li><li>Set the required attendance percentage, such as the target stated by your institution.</li><li>Review the calculated percentage and any additional classes estimate shown.</li><li>Compare the result with your official attendance portal or department record.</li></ol>
 <h2>Formula and example</h2>
 <p>Attendance percentage = (Classes attended ÷ Classes held) × 100. For example, if 72 classes were held and you attended 60, the calculation is (60 ÷ 72) × 100 = 83.33%. This formula describes the arithmetic only. It does not determine whether a particular institution counts practical sessions, approved leave, cancelled classes or subject-wise attendance in the same way.</p>
 <h2>How the target estimate works</h2><p>The calculator first checks that classes held is greater than zero, classes attended is between zero and classes held, and the required target is above 0% and no more than 100%. It then shows current attendance to two decimal places. If your current percentage is below the target, the estimated number of additional classes to attend continuously is the ceiling of (target % × classes held − 100 × classes attended) ÷ (100 − target %). If you have already reached the target, it estimates how many future classes you could miss while remaining at or above it, using the current counts. These are mathematical estimates: they assume each future class is counted normally and do not account for policy exceptions or subject-wise rules.</p><p>A 100% target cannot be reached after any missed class; if current attendance is below 100%, the calculator reports that 100% cannot be reached after any missed class rather than calculating a finite number of classes.</p>
@@ -125,4 +161,5 @@
 </main>
 <footer><div class="wrap">© <span id="year"></span> TheMaxTool | <a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a> | <a href="./contact.html">Contact</a></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="./pdf-tools-guide.html">PDF Tools</a><a href="./image-resize-and-format-guide.html">Image Tools</a><a href="./gst-calculator-guide.html">Finance Tools</a><a href="./json-base64-url-guide.html">Developer Tools</a></nav></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script src="./emi-tool.js" defer></script>
 </body></html>
