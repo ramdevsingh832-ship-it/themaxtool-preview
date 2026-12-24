@@ -1,4 +1,5 @@
 name: Package TheMaxTool preview ZIP
+# Builds a clean archive of tracked preview files only.
 
 on:
   push:
