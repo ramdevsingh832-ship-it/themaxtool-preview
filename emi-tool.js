@@ -77,3 +77,38 @@
   form.addEventListener('submit',calculate);
   document.getElementById('sipReset').addEventListener('click',reset);
 })();
+
+/* Fixed-deposit calculator: cumulative quarterly compounding. */
+(() => {
+  'use strict';
+  const form=document.getElementById('fdForm');
+  if(!form)return;
+  const principalInput=document.getElementById('fdPrincipal');
+  const rateInput=document.getElementById('fdRate');
+  const yearsInput=document.getElementById('fdYears');
+  const errorBox=document.getElementById('fdError');
+  const output=document.getElementById('fdOutput');
+  const placeholder=document.getElementById('fdPlaceholder');
+  const money=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
+  function showError(message){errorBox.textContent=message;errorBox.hidden=false;output.hidden=true;placeholder.hidden=true;}
+  function calculate(event){
+    if(event)event.preventDefault();
+    errorBox.hidden=true;
+    const rawPrincipal=principalInput.value.trim(),rawRate=rateInput.value.trim(),rawYears=yearsInput.value.trim();
+    if(!rawPrincipal||!rawRate||!rawYears){showError('Please fill in all three fields.');return;}
+    const principal=Number(rawPrincipal),annualRate=Number(rawRate),years=Number(rawYears);
+    if(![principal,annualRate,years].every(Number.isFinite)){showError('Enter valid numeric values in all fields.');return;}
+    if(principal<=0){showError('Deposit amount must be greater than zero.');return;}
+    if(annualRate<0||annualRate>100){showError('Annual interest rate must be between 0% and 100%.');return;}
+    if(!Number.isInteger(years)||years<1||years>50){showError('Tenure must be a whole number from 1 to 50 years.');return;}
+    const maturity=principal*Math.pow(1+(annualRate/100)/4,4*years);
+    const interest=Math.max(0,maturity-principal);
+    document.getElementById('fdMaturity').textContent=money.format(maturity);
+    document.getElementById('fdPrincipalResult').textContent=money.format(principal);
+    document.getElementById('fdInterest').textContent=money.format(interest);
+    placeholder.hidden=true;output.hidden=false;
+  }
+  function reset(){form.reset();errorBox.hidden=true;output.hidden=true;placeholder.hidden=false;}
+  form.addEventListener('submit',calculate);
+  document.getElementById('fdReset').addEventListener('click',reset);
+})();
