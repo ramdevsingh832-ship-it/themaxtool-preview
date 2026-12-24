@@ -192,6 +192,15 @@ footer .wrap.foot{align-items:center;padding-bottom:15px}
  .category-footer{width:calc(100% - 26px);gap:10px 14px!important}
 }
 
+
+/* Phase 1 bug fixes: narrow-screen tool panel, inputs and header */
+.toolarea,.toolbox,#toolbody,.work-box,.split-work{min-width:0;max-width:100%;}
+.toolarea{width:100%;overflow:hidden;}
+#toolbody .fields{grid-template-columns:1fr;}
+#toolbody .field.full{grid-column:auto;}
+#toolbody .split-work{grid-template-columns:minmax(0,1fr);}
+#toolbody input,#toolbody select,#toolbody textarea{min-width:0;max-width:100%;}
+@media(max-width:420px){.nav{height:auto;min-height:64px;padding:8px 0;gap:6px}.logo{font-size:17px;gap:5px;min-width:0;white-space:nowrap}.logo img{width:30px;height:30px}.navright{min-width:0;max-width:58%;gap:5px;flex-wrap:wrap;justify-content:flex-end}.navright .btn{font-size:11px!important;padding:7px 8px;white-space:nowrap}.navright select{max-width:76px;padding:7px 5px}.navright button{padding:7px 9px}.toolhead>div{min-width:0;max-width:100%}.toolhead>div:last-child{width:100%}.toolhead>div:last-child .btn,.toolhead>div:last-child button{flex:1 1 auto;min-width:0}.toolbox{padding:14px!important;border-radius:16px}.toolarea{scroll-margin-top:72px}}
 </style>
 </head>
 <body>
@@ -565,6 +574,16 @@ function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full" data
 
 function calcLive(id){
   const el=$('liveStats');
+  const numericInputs=[...$('toolbody').querySelectorAll('input[type="number"]')];
+  const invalid=numericInputs.find(input=>input.value.trim()===''||!Number.isFinite(Number(input.value))||Number(input.value)<0);
+  if(invalid){el.innerHTML='<div class="result">Enter valid values. Numbers must be zero or greater; negative and blank values are not accepted.</div>';return}
+  const values=Object.fromEntries(numericInputs.map(input=>[input.id,Number(input.value)]));
+  const positiveFields={gst:['a'],emi:['p','y'],sip:['m','y'],fd:['p','y'],rd:['m','n'],salary:['g'],profit:['c','s'],attendance:['h'],percent:['b'],wordsnum:['num']};
+  const needsPositive=positiveFields[id]||[];
+  if(needsPositive.some(key=>!(values[key]>0))){el.innerHTML='<div class="result">Enter an amount or duration greater than zero in the required fields.</div>';return}
+  const upperBounds={gst:{r:100},emi:{r:100},sip:{r:100},fd:{r:100},rd:{r:100},profit:{d:100},attendance:{req:100},cgpa:{c:10,m:10}};
+  const bounds=upperBounds[id]||{};
+  if(Object.entries(bounds).some(([key,max])=>values[key]>max)){el.innerHTML='<div class="result">One or more values are outside the allowed range. Check the percentage or CGPA limit.</div>';return}
   if(id==='gst'){
     let a=n('a'),r=n('r'),add=$('m').value==='Add GST',base=add?a:a/(1+r/100),gst=add?a*r/100:a-base,tot=base+gst,inter=$('supply')?.value==='Inter-state (IGST)';
     el.innerHTML=statBox([['Total Amount',fmt(tot)],['Base Amount',fmt(base)],['Total GST ('+r+'%)',fmt(gst)], [inter?'IGST':'CGST / SGST',inter?fmt(gst):`${fmt(gst/2)} each`]]);
@@ -647,19 +666,46 @@ async function imgLive(id){
       }
     }
     w=c.width;h=c.height;
+  }else if(id==='compress'){
+    const targetBytes=Math.max(1024,n('kb')*1024),initialQuality=Math.max(.08,Math.min(.95,n('qrange')/100));
+    let longest=Math.min(2400,Math.max(w,h)),blob=null,reached=false;
+    while(longest>=96){
+      const scale=longest/Math.max(im.width,im.height);
+      w=Math.max(1,Math.round(im.width*scale));h=Math.max(1,Math.round(im.height*scale));
+      c.width=w;c.height=h;ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(im,0,0,w,h);
+      for(let quality=initialQuality;quality>=.079;quality-=.08){
+        blob=await new Promise(resolve=>c.toBlob(resolve,'image/jpeg',Math.max(.08,quality)));
+        if(!blob)throw new Error('The browser could not create the compressed image.');
+        if(blob.size<=targetBytes){reached=true;break}
+      }
+      if(reached)break;
+      longest=Math.floor(longest*.78);
+    }
+    if(!blob)throw new Error('The browser could not create the compressed image.');
+    tp='image/jpeg';window.__compressTargetReached=reached;
   }else{
     if(['resize','signature'].includes(id)){w=Math.max(1,n('w'));h=Math.max(1,n('h'))}
-    c.width=w;c.height=h;
+    c.width=w;c.height=h;ctx=c.getContext('2d');
     if(id!=='signature'||$('bg').value==='White'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h)}
     ctx.drawImage(im,0,0,w,h);
   }
 
-  let tp=id==='convert'?$('format').value:(id==='signature'&&$('bg').value==='Transparent'?'image/png':'image/jpeg'),q=id==='compress'?(n('qrange')/100):.95;
-  let blob=await new Promise(r=>c.toBlob(r,tp,q));
-  if(id==='compress'&&blob.size>n('kb')*1024){for(let tq=q;tq>=.08;tq-=.07){blob=await new Promise(r=>c.toBlob(r,'image/jpeg',tq));if(blob.size<=n('kb')*1024)break}}
-  latestBlob=blob;latestFilename=`${id}-themaxtool.${tp==='image/png'?'png':'jpg'}`;
-  $('outPreview').src=URL.createObjectURL(blob);$('outPreview').classList.remove('hidden');$('outEmpty').classList.add('hidden');
-  $('outMeta').textContent=`${w}×${h}px · ${(blob.size/1024).toFixed(1)} KB`;$('dlImgBtn').classList.remove('hidden');
+  if(id!=='compress'){
+    var blob=await new Promise(resolve=>c.toBlob(resolve,tp,q));
+    if(!blob)throw new Error('The browser could not create the output image.');
+  }
+  latestBlob=blob;latestFilename=id+'-themaxtool.'+(tp==='image/png'?'png':'jpg');
+  $('outPreview').src=URL.createObjectURL(blob);$('outPreview').classList.remove('hidden');
+  const actualKB=(blob.size/1024).toFixed(1);
+  if(id==='compress'&&!window.__compressTargetReached){
+    $('outMeta').textContent='Target not reached · '+actualKB+' KB';
+    $('outEmpty').textContent='The selected target could not be reached at the smallest supported dimensions and quality. Try a larger KB target.';
+    $('outEmpty').classList.remove('hidden');
+  }else{
+    $('outMeta').textContent=w+'×'+h+'px · '+actualKB+' KB';
+    $('outEmpty').classList.add('hidden');
+  }
+  $('dlImgBtn').classList.remove('hidden');
 }async function runPdf(id){
   const out=$('out');
   if(!selectedFiles.length){out.textContent='Please choose file(s) first.';return}
