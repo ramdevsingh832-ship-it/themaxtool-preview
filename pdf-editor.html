@@ -198,6 +198,8 @@ body{overflow-x:hidden}
   <button class="tbtn" data-mode="highlight" id="btnHigh"><span>🖍️</span> Highlight</button>
   <div class="sep"></div>
   <label class="ctrl-group">Size <input type="number" id="fontSize" value="15" min="8" max="72"></label>
+  <button class="tbtn" type="button" id="btnBold" aria-pressed="false" title="Bold text"><b>B</b></button>
+  <button class="tbtn" type="button" id="btnItalic" aria-pressed="false" title="Italic text"><i>I</i></button>
   <label class="ctrl-group">Color <input type="color" id="fontColor" value="#111827"></label>
   <div class="sep"></div>
   <button class="tbtn" id="prevPage" type="button" aria-label="Previous page" title="Previous page">◀</button>
@@ -275,6 +277,7 @@ const overlay = document.getElementById('overlayLayer');
 function select(id) {
   selectedId = id;
   overlay.querySelectorAll('.el-item').forEach(n => n.classList.toggle('selected', Number(n.dataset.id) === id));
+  syncTextStyleControls();
 }
 
 // Mode switching
@@ -520,6 +523,33 @@ document.getElementById('fontColor').oninput = e => {
   if (it) { it.color = e.target.value; renderOverlay(); }
 };
 
+
+function syncTextStyleControls() {
+  const it = items.find(i => i.id === selectedId && i.type === 'text');
+  const bold = document.getElementById('btnBold');
+  const italic = document.getElementById('btnItalic');
+  bold.classList.toggle('active', !!(it && it.fontBold));
+  italic.classList.toggle('active', !!(it && it.fontItalic));
+  bold.setAttribute('aria-pressed', String(!!(it && it.fontBold)));
+  italic.setAttribute('aria-pressed', String(!!(it && it.fontItalic)));
+  if (it) {
+    document.getElementById('fontSize').value = it.size || 15;
+    document.getElementById('fontColor').value = it.color || '#111827';
+  }
+}
+function toggleTextStyle(property) {
+  const it = items.find(i => i.id === selectedId && i.type === 'text');
+  if (!it) {
+    document.getElementById('modeHint').textContent = 'Select or add a text item first, then choose Bold or Italic.';
+    return;
+  }
+  it[property] = !it[property];
+  syncTextStyleControls();
+  renderOverlay();
+}
+document.getElementById('btnBold').onclick = () => toggleTextStyle('fontBold');
+document.getElementById('btnItalic').onclick = () => toggleTextStyle('fontItalic');
+
 function renderOverlay() {
   overlay.innerHTML = '';
   items.filter(i => i.page === currentPage).forEach(it => {
@@ -649,21 +679,18 @@ function hasDevanagari(str) {
   return /[\u0900-\u097F]/.test(str);
 }
 
-async function getTextFont(pdfDoc, textItems) {
-  const textValues = textItems.filter(it => it.type === 'text').map(it => it.text || '');
-  const hasUnsupportedScript = textValues.some(str => /[^\u0000-\u00ff\u0900-\u097f]/.test(str));
-  if (hasUnsupportedScript) throw new Error('This version supports Hindi (Devanagari) and Latin text. Other writing systems or emoji are not supported yet.');
-  const needsUnicode = textValues.some(hasDevanagari);
-  if (!needsUnicode) {
-    const styledText = textItems.find(it => it.type === 'text' && (it.fontBold || it.fontItalic));
-    const standardFont = styledText
-      ? (styledText.fontBold && styledText.fontItalic ? PDFLib.StandardFonts.HelveticaBoldOblique
-        : styledText.fontBold ? PDFLib.StandardFonts.HelveticaBold
-        : PDFLib.StandardFonts.HelveticaOblique)
+async function getTextFont(pdfDoc, textItem) {
+  const value = textItem.text || '';
+  if (/[^\\u0000-\\u00ff\\u0900-\\u097f]/.test(value)) {
+    throw new Error('This version supports Hindi (Devanagari) and Latin text. Other writing systems or emoji are not supported yet.');
+  }
+  if (!hasDevanagari(value)) {
+    const standardFont = textItem.fontBold && textItem.fontItalic ? PDFLib.StandardFonts.HelveticaBoldOblique
+      : textItem.fontBold ? PDFLib.StandardFonts.HelveticaBold
+      : textItem.fontItalic ? PDFLib.StandardFonts.HelveticaOblique
       : PDFLib.StandardFonts.Helvetica;
     return pdfDoc.embedFont(standardFont);
   }
-
   if (!window.fontkit) throw new Error('Hindi font engine did not load. Check your internet connection and try again.');
   if (!devanagariFontBytesPromise) {
     devanagariFontBytesPromise = fetch(DEVANAGARI_FONT_URL).then(res => {
@@ -704,8 +731,6 @@ document.getElementById('applySaveBtn').onclick = async () => {
   btn.textContent = '⏳ Saving PDF...';
   try {
     const pdfDoc = await PDFLib.PDFDocument.load(rawPdfBytes);
-    const font = await getTextFont(pdfDoc, items);
-
     for (const it of items) {
       const page = pdfDoc.getPage(it.page - 1);
       const { width, height } = page.getSize();
@@ -714,6 +739,7 @@ document.getElementById('applySaveBtn').onclick = async () => {
       const ratioY = height / dims.h;
 
       if (it.type === 'text') {
+        const font = await getTextFont(pdfDoc, it);
         // Replacing existing PDF text: cover the original area with a white box first
         if (it.isReplacement) {
           page.drawRectangle({
