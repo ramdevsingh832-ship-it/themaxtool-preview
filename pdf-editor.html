@@ -109,6 +109,27 @@ header{padding:12px 14px}.logo{font-size:19px}header>div{width:100%;justify-cont
 .ctrl-group{padding:3px 5px}.stage-wrap{padding:16px 8px}.upload-wrap{margin:28px auto}
 .seo,.seo-extra{margin:22px auto;padding:0 16px}.seo-extra{padding:18px}
 }
+
+/* Phase 1: accessible, touch-friendly editor workspace */
+body{overflow-x:hidden}
+.toolbar{min-width:0;overscroll-behavior-x:contain;scrollbar-width:thin}
+.toolbar .tbtn,.toolbar .save-btn{white-space:nowrap;flex:0 0 auto}
+.toolbar .ctrl-group{white-space:nowrap}
+#pageIndicator{white-space:nowrap;min-width:max-content}
+#prevPage:disabled,#nextPage:disabled{opacity:.45;cursor:not-allowed}
+.tbtn:focus-visible,.save-btn:focus-visible,.upload-btn:focus-visible{outline:3px solid rgba(99,102,241,.42);outline-offset:2px}
+@media(max-width:700px){
+  .toolbar{position:sticky;top:0;z-index:40;display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overflow-y:hidden;padding:9px 10px;gap:7px;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+  .toolbar .tbtn{scroll-snap-align:start;min-height:42px;padding:9px 12px}
+  .toolbar .save-btn{width:auto;min-height:42px;margin:0;padding:10px 14px}
+  .toolbar .ctrl-group{font-size:11px;gap:5px}
+  .toolbar .ctrl-group input[type=number]{width:54px;min-height:34px}
+  .toolbar .sep{display:block;flex:0 0 1px;height:25px;margin:0 1px}
+  .stage-wrap{width:100%;overflow:auto;align-items:flex-start;padding:14px 10px}
+  .hint-bar{position:sticky;left:0;align-self:center;width:max-content;max-width:calc(100vw - 36px)}
+  .page-stage{flex:0 0 auto}
+}
+@media(prefers-reduced-motion:reduce){.tbtn,.upload-btn{transition:none}}
 </style>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://themaxtool.com/"},{"@type":"ListItem","position":2,"name":"PDF Tools","item":"https://themaxtool.com/#tools"},{"@type":"ListItem","position":3,"name":"PDF Editor","item":"https://themaxtool.com/pdf-editor.html"}]}</script><script type="application/ld+json">
 {
@@ -169,7 +190,7 @@ header{padding:12px 14px}.logo{font-size:19px}header>div{width:100%;justify-cont
   </div>
 </header>
 
-<div class="toolbar hidden" id="toolbar">
+<div class="toolbar hidden" id="toolbar" role="toolbar" aria-label="PDF editing tools">
   <button class="tbtn active" data-mode="text" id="btnText"><span>T</span> Edit / Add Text</button>
   <button class="tbtn" id="btnSign"><span>✍️</span> Add Sign / Image</button>
   <input type="file" id="signInput" accept="image/*" class="hidden">
@@ -179,11 +200,11 @@ header{padding:12px 14px}.logo{font-size:19px}header>div{width:100%;justify-cont
   <label class="ctrl-group">Size <input type="number" id="fontSize" value="15" min="8" max="72"></label>
   <label class="ctrl-group">Color <input type="color" id="fontColor" value="#111827"></label>
   <div class="sep"></div>
-  <button class="tbtn" id="prevPage">◀</button>
+  <button class="tbtn" id="prevPage" type="button" aria-label="Previous page" title="Previous page">◀</button>
   <span style="font-weight:700;font-size:13px" id="pageIndicator">Page 1 / 1</span>
-  <button class="tbtn" id="nextPage">▶</button>
+  <button class="tbtn" id="nextPage" type="button" aria-label="Next page" title="Next page">▶</button>
   <div class="sep"></div>
-  <button class="save-btn" id="applySaveBtn">✓ Apply Changes &amp; Download PDF</button>
+  <button class="save-btn" id="applySaveBtn" type="button">✓ Apply Changes &amp; Download PDF</button>
 </div>
 
 <div class="upload-wrap" id="uploadBox">
