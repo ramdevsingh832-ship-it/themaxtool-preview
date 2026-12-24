@@ -191,7 +191,7 @@ header{padding:12px 14px}.logo{font-size:19px}header>div{width:100%;justify-cont
   <h1 style="margin:0 0 8px;font-size:26px">Free Online PDF Editor</h1>
   <p style="color:var(--muted);margin:0 auto;max-width:460px">Select detected PDF text to cover it with a white box and place replacement text, add new text, insert a signature image, highlight or add a whiteout shape. Processing runs in your browser.</p>
   <input type="file" id="pdfUpload" accept="application/pdf" class="hidden">
-  <button class="upload-btn" onclick="document.getElementById('pdfUpload').click()">Choose PDF File</button>
+  <button type="button" class="upload-btn" id="choosePdfBtn">Choose PDF File</button><p id="pdfUploadStatus" role="status" aria-live="polite" style="margin:12px auto 0;max-width:460px;color:var(--muted);font-size:13px"></p>
   <div style="margin-top:16px;font-size:12px;color:var(--muted)">🔒 Private &amp; Secure • Files never leave your device</div>
 </div>
 
@@ -238,6 +238,8 @@ let mode = 'text', items = [], selectedId = null, detectedBlocks = [];
 const pageDims = {};
 
 const pdfUpload = document.getElementById('pdfUpload');
+const uploadStatus = document.getElementById('pdfUploadStatus');
+document.getElementById('choosePdfBtn').addEventListener('click', () => pdfUpload.click());
 const canvas = document.getElementById('pdfCanvas');
 const ctx = canvas.getContext('2d');
 const stage = document.getElementById('pageStage');
@@ -280,24 +282,40 @@ document.getElementById('signInput').onchange = e => {
   e.target.value = '';
 };
 
-// Load PDF
-pdfUpload.onchange = async e => {
-  const file = e.target.files[0]; if (!file) return;
+// Load PDF with visible status and password handling.
+pdfUpload.addEventListener('change', async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  uploadStatus.textContent = 'Checking ' + file.name + '…';
+  if (file.size > 100 * 1024 * 1024) { uploadStatus.textContent = 'This PDF is very large (over 100 MB). Please choose a smaller file.'; pdfUpload.value = ''; return; }
+  if (!/^application\/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) { uploadStatus.textContent = 'Please choose a valid PDF file.'; pdfUpload.value = ''; return; }
   try {
-    rawPdfBytes = await file.arrayBuffer();
-    pdfJsDoc = await pdfjsLib.getDocument({ data: rawPdfBytes.slice(0) }).promise;
+    if (!window.pdfjsLib || !window.PDFLib) throw new Error('A PDF library did not load. Check your internet connection, then reload this page.');
+    const bytes = await file.arrayBuffer();
+    const openPdf = () => new Promise((resolve, reject) => {
+      const task = pdfjsLib.getDocument({ data: bytes.slice(0), isEvalSupported: false });
+      task.onPassword = (updatePassword, reason) => {
+        const entered = prompt(reason === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD ? 'Incorrect password. Enter the PDF password again:' : 'This PDF is password-protected. Enter its password:');
+        if (entered === null) { task.destroy(); reject(new Error('Password entry cancelled.')); return; }
+        updatePassword(entered);
+      };
+      task.promise.then(resolve).catch(reject);
+    });
+    pdfJsDoc = await openPdf();
+    rawPdfBytes = bytes.slice(0);
+    totalPages = pdfJsDoc.numPages; currentPage = 1; items = [];
+    document.getElementById('uploadBox').classList.add('hidden');
+    document.getElementById('toolbar').classList.remove('hidden');
+    document.getElementById('editorStage').classList.remove('hidden');
+    uploadStatus.textContent = '';
+    await renderPage();
   } catch (err) {
-    alert('Could not open this PDF. It may be password protected or damaged.');
-    return;
+    console.error('PDF Editor load failed:', err);
+    const msg = err && err.message ? err.message : 'The PDF could not be opened. It may be damaged or unsupported.';
+    uploadStatus.textContent = /password/i.test(msg) ? 'The password was incorrect or the PDF could not be opened.' : msg;
+    pdfUpload.value = '';
   }
-  totalPages = pdfJsDoc.numPages;
-  currentPage = 1; items = [];
-  document.getElementById('uploadBox').classList.add('hidden');
-  document.getElementById('toolbar').classList.remove('hidden');
-  document.getElementById('editorStage').classList.remove('hidden');
-  renderPage();
-};
-
+});
 async function renderPage() {
   const page = await pdfJsDoc.getPage(currentPage);
   const base = page.getViewport({ scale: 1 });
