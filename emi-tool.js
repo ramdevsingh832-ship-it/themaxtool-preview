@@ -225,3 +225,31 @@
     form.reset();errorBox.hidden=true;output.hidden=true;placeholder.hidden=false;
   });
 })();
+
+/* Percentage calculator: part as a percentage of whole. */
+(() => {
+  'use strict';
+  const form=document.getElementById('percentageForm');
+  if(!form)return;
+  const partInput=document.getElementById('percentagePart');
+  const wholeInput=document.getElementById('percentageWhole');
+  const errorBox=document.getElementById('percentageError');
+  const output=document.getElementById('percentageOutput');
+  const placeholder=document.getElementById('percentagePlaceholder');
+  function fail(message){errorBox.textContent=message;errorBox.hidden=false;output.hidden=true;placeholder.hidden=true;}
+  form.addEventListener('submit',event=>{
+    event.preventDefault();errorBox.hidden=true;
+    const rawPart=partInput.value.trim(),rawWhole=wholeInput.value.trim();
+    if(!rawPart||!rawWhole){fail('Please enter both values.');return;}
+    const part=Number(rawPart),whole=Number(rawWhole);
+    if(!Number.isFinite(part)||!Number.isFinite(whole)){fail('Enter valid numeric values.');return;}
+    if(whole===0){fail('Total / whole cannot be zero.');return;}
+    const percentage=part/whole*100;
+    document.getElementById('percentageValue').textContent=percentage.toFixed(2)+'%';
+    document.getElementById('percentageRatio').textContent=part.toLocaleString('en-IN',{maximumFractionDigits:8})+' ÷ '+whole.toLocaleString('en-IN',{maximumFractionDigits:8});
+    placeholder.hidden=true;output.hidden=false;
+  });
+  document.getElementById('percentageReset').addEventListener('click',()=>{
+    form.reset();errorBox.hidden=true;output.hidden=true;placeholder.hidden=false;
+  });
+})();
