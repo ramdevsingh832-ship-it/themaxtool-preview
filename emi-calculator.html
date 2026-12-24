@@ -74,11 +74,52 @@
   ]
 }
 </script>
+<link rel="stylesheet" href="./emi-tool.css">
 </head>
 <body><header><div class="wrap"><a href="./">TheMaxTool</a><span style="float:right"><a href="./#tools">All Tools</a></span></div></header>
 <style>.breadcrumbs{font-size:13px;color:#667085;margin:14px 0 4px}.breadcrumbs a{color:#4f46e5}.seo-extra{padding:22px 0}.seo-extra h2{margin:24px 0 8px}.seo-extra p,.seo-extra li{line-height:1.7}.seo-extra ol{padding-left:22px}</style>
 <main class="wrap"><section class="hero"><p style="color:#4f46e5;font-weight:bold">FREE ONLINE FINANCE TOOL</p><h1>EMI Calculator</h1><p class="muted">Calculate your monthly loan EMI, total interest and total repayment using loan amount, annual interest rate and tenure.</p></section>
-<section class="panel"><h2>Use EMI Calculator</h2><p>Open the interactive calculator on TheMaxTool. It is designed for mobile and desktop browsers.</p><a class="primary" href="./?tool=emi#tools">Open EMI Calculator →</a><p class="muted" style="font-size:13px">If the calculator does not open automatically, find it in the Finance or Student section on the homepage.</p></section>
+<section class="panel emi-tool" aria-labelledby="emiToolTitle">
+<h2 id="emiToolTitle">Calculate your loan EMI</h2>
+<p class="emi-intro">Enter the loan amount, annual interest rate and repayment tenure to estimate your monthly instalment and total borrowing cost.</p>
+<div class="emi-layout">
+<form class="emi-inputs" id="emiForm" novalidate>
+<label class="emi-field" for="emiAmount">Loan amount (₹)
+<input id="emiAmount" name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="e.g. 500000" required>
+<span class="emi-hint">Enter a value greater than zero.</span>
+</label>
+<label class="emi-field" for="emiRate">Annual interest rate (%)
+<input id="emiRate" name="rate" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="e.g. 9" required>
+<span class="emi-hint">Enter a rate from 0% to 100%.</span>
+</label>
+<label class="emi-field" for="emiTenure">Loan tenure
+<input id="emiTenure" name="tenure" type="number" inputmode="numeric" min="1" step="1" placeholder="e.g. 5" required>
+</label>
+<label class="emi-field" for="emiUnit">Tenure unit
+<select id="emiUnit" name="unit"><option value="years">Years</option><option value="months">Months</option></select>
+</label>
+<div class="emi-actions">
+<button class="emi-calculate" type="submit">Calculate EMI</button>
+<button class="emi-reset" id="emiReset" type="button">Reset</button>
+</div>
+<p class="emi-error" id="emiError" role="alert" aria-live="polite" hidden></p>
+</form>
+<div class="emi-results" aria-live="polite">
+<h3>Your estimate</h3>
+<p class="emi-placeholder" id="emiPlaceholder">Enter your loan details and select Calculate EMI to see the estimate.</p>
+<div class="emi-output" id="emiOutput" hidden>
+<div class="emi-result-main"><span class="emi-result-label">Monthly EMI</span><strong class="emi-result-value" id="emiMonthly">—</strong></div>
+<div class="emi-stat-list">
+<div class="emi-stat"><span>Loan principal</span><strong id="emiPrincipalResult">—</strong></div>
+<div class="emi-stat"><span>Total interest</span><strong id="emiInterestResult">—</strong></div>
+<div class="emi-stat"><span>Total payable</span><strong id="emiTotalResult">—</strong></div>
+<div class="emi-stat"><span>Number of instalments</span><strong id="emiMonthsResult">—</strong></div>
+</div>
+</div>
+<p class="emi-disclaimer">Estimate only. Lender fees, insurance, rate changes, dates and rounding may change the actual repayment amount.</p>
+</div>
+</div>
+</section>
 <article>
 <h2>What is an EMI calculator?</h2>
 <p>An Equated Monthly Instalment (EMI) calculator estimates the fixed monthly payment for a loan repaid over a chosen number of months. It uses three main inputs: principal or loan amount, annual interest rate and repayment tenure. The result helps you compare possible loan amounts and repayment periods before speaking to a lender. It is an estimate based on a standard reducing-balance repayment model; your lender's sanction letter and repayment schedule remain the final source for the actual payment.</p>
@@ -86,7 +127,7 @@
 <p>The standard formula is EMI = P × r × (1 + r)<sup>n</sup> ÷ ((1 + r)<sup>n</sup> − 1). Here P is the principal, r is the monthly interest rate expressed as a decimal, and n is the total number of monthly instalments. If the annual rate is R percent, a common monthly conversion is r = R ÷ 12 ÷ 100. When the interest rate is zero, the instalment is simply principal divided by the number of months.</p>
 <p>This formula is described in the CBSE Applied Mathematics financial mathematics material on loan amortisation. See the <a href="https://cbseacademic.nic.in/web_material/Manuals/appliedmaths/Chapter7_Financial_Mathematics.pdf" target="_blank" rel="noopener">CBSE financial mathematics chapter</a> for the reducing-balance method and equal-payment formula.</p>
 <h2>How to use the EMI calculator</h2>
-<ol><li>Open the EMI calculator workspace using the button above.</li><li>Enter the loan principal in rupees.</li><li>Enter the annual interest rate as a percentage.</li><li>Enter the tenure number and select its unit: Years or Months. The calculator converts years into 12 monthly instalments per year.</li><li>Review the estimated Monthly EMI, Principal, Total Interest and Total Payable.</li><li>Change one input at a time to compare how the amount, rate or tenure affects repayment.</li></ol>
+<ol><li>Enter your loan amount in the calculator above.</li><li>Enter the loan principal in rupees.</li><li>Enter the annual interest rate as a percentage.</li><li>Enter the tenure number and select its unit: Years or Months. The calculator converts years into 12 monthly instalments per year.</li><li>Review the estimated Monthly EMI, Principal, Total Interest and Total Payable.</li><li>Change one input at a time to compare how the amount, rate or tenure affects repayment.</li></ol>
 <h2>Tenure input and calculator results</h2><p>The tenure field accepts a whole-number value with a separate Years or Months selector. For example, entering 2 and choosing Years is treated as 24 monthly instalments; entering 24 and choosing Months also represents 24 instalments. The result shows four figures: Monthly EMI, Principal, Total Interest and Total Payable. Total Payable is calculated as the estimated monthly instalment multiplied by the number of monthly instalments. The estimate uses the entered annual rate divided by 12 to obtain a monthly rate, and assumes the same rate throughout the repayment period.</p>
 <h2>How loan amount, rate and tenure affect cost</h2>
 <p>A higher principal generally increases the monthly instalment. A higher interest rate also increases the cost of borrowing. Extending the tenure can reduce the monthly payment, but it often increases the total interest paid because the balance remains outstanding for longer. A lower EMI is not automatically a cheaper loan. Compare the total amount payable as well as whether the monthly instalment fits your regular income and essential expenses.</p>
@@ -104,4 +145,5 @@
 
 <section class="related-guide" style="margin:24px auto;padding:18px;background:#f1f5f9;border-radius:14px"><h2>Related guide</h2><p>Learn more with our <a href="./emi-calculator-guide.html">EMI calculator guide</a>.</p></section>
 </main>
-<footer><div class="wrap">© <span id="year"></span> TheMaxTool | <a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a> | <a href="./disclaimer.html">Disclaimer</a> | <a href="./contact.html">Contact</a></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="./pdf-tools-guide.html">PDF Tools</a><a href="./image-resize-and-format-guide.html">Image Tools</a><a href="./gst-calculator-guide.html">Finance Tools</a><a href="./json-base64-url-guide.html">Developer Tools</a></nav></footer><script>document.getElementById('year').textContent=new Date().getFullYear()</script></body></html>
+<footer><div class="wrap">© <span id="year"></span> TheMaxTool | <a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a> | <a href="./disclaimer.html">Disclaimer</a> | <a href="./contact.html">Contact</a></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="./pdf-tools-guide.html">PDF Tools</a><a href="./image-resize-and-format-guide.html">Image Tools</a><a href="./gst-calculator-guide.html">Finance Tools</a><a href="./json-base64-url-guide.html">Developer Tools</a></nav></footer><script>document.getElementById('year').textContent=new Date().getFullYear()</script><script src="./emi-tool.js" defer></script>
+</body></html>
