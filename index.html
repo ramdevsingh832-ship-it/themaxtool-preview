@@ -581,7 +581,7 @@ function calcLive(id){
   const positiveFields={gst:['a'],emi:['p','y'],sip:['m','y'],fd:['p','y'],rd:['m','n'],salary:['g'],profit:['c','s'],attendance:['h'],percent:['b'],wordsnum:['num']};
   const needsPositive=positiveFields[id]||[];
   if(needsPositive.some(key=>!(values[key]>0))){el.innerHTML='<div class="result">Enter an amount or duration greater than zero in the required fields.</div>';return}
-  const upperBounds={gst:{r:100},emi:{r:100},sip:{r:100},fd:{r:100},rd:{r:100},profit:{d:100},attendance:{req:100},cgpa:{c:10,m:10}};
+  const upperBounds={gst:{r:100},profit:{d:100},attendance:{req:100},cgpa:{c:10,m:10}};
   const bounds=upperBounds[id]||{};
   if(Object.entries(bounds).some(([key,max])=>values[key]>max)){el.innerHTML='<div class="result">One or more values are outside the allowed range. Check the percentage or CGPA limit.</div>';return}
   if(id==='gst'){
@@ -668,7 +668,7 @@ async function imgLive(id){
     w=c.width;h=c.height;
   }else if(id==='compress'){
     const targetBytes=Math.max(1024,n('kb')*1024),initialQuality=Math.max(.08,Math.min(.95,n('qrange')/100));
-    let longest=Math.min(2400,Math.max(w,h)),blob=null,reached=false;
+    let longest=Math.min(2400,Math.max(w,h)),reached=false;
     while(longest>=96){
       const scale=longest/Math.max(im.width,im.height);
       w=Math.max(1,Math.round(im.width*scale));h=Math.max(1,Math.round(im.height*scale));
@@ -691,7 +691,7 @@ async function imgLive(id){
   }
 
   if(id!=='compress'){
-    var blob=await new Promise(resolve=>c.toBlob(resolve,tp,q));
+    blob=await new Promise(resolve=>c.toBlob(resolve,tp,q));
     if(!blob)throw new Error('The browser could not create the output image.');
   }
   latestBlob=blob;latestFilename=id+'-themaxtool.'+(tp==='image/png'?'png':'jpg');
