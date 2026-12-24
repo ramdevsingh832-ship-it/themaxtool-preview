@@ -78,12 +78,13 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
 }
 </script>
+<link rel="stylesheet" href="./emi-tool.css">
 </head>
 <body>
 <header><div class="wrap"><a href="./">TheMaxTool</a><span style="float:right"><a href="./#tools">All Tools</a></span></div></header>
 <main class="wrap">
 <section class="hero"><p style="color:#4f46e5;font-weight:bold">FREE ONLINE TOOL</p><h1>QR Code Generator</h1><p class="muted">Create QR codes from text or links with a simple browser-based workflow.</p></section>
-<section class="panel"><h2>Open QR Code Generator</h2><p>Use the interactive QR Code Generator on TheMaxTool. The tool opens in the main workspace and is designed for mobile and desktop browsers.</p><a class="primary" href="./?tool=qr#tools">Open QR Code Generator →</a><p class="muted">If it does not open automatically, find QR Code Generator in the tool list on the homepage.</p></section>
+<section class="panel emi-tool"><h2>QR Code Generator</h2><p class="emi-intro">Create a QR code from a URL or text. Scan and verify it before sharing or printing.</p><div class="emi-layout"><form class="emi-inputs" id="qrForm"><label class="emi-field">Text or URL<textarea id="qrText" rows="5" placeholder="https://example.com" required></textarea></label><label class="emi-field">Size (px)<input id="qrSize" type="number" min="128" max="1024" value="320"></label><div class="emi-actions"><button class="emi-calculate">Generate QR Code</button></div></form><div class="emi-results"><h3>QR preview</h3><p id="qrPlaceholder" class="emi-placeholder">Your QR code will appear here.</p><div id="qrCanvas" style="display:flex;justify-content:center;overflow:auto"></div><button type="button" id="qrDownload" hidden>Download PNG</button></div></div></section>
 <article>
 <h2>What is a QR code?</h2>
 <p>A QR code is a two-dimensional barcode that a phone camera or scanner can read. It can store a web address, a short text string or other supported information. Businesses use QR codes on product labels, menus, posters, packaging, invoices and visiting cards. Teachers and event organisers may use them to share a website or registration page. A QR code makes information easier to open, but it does not prove that the destination is safe or genuine.</p>
@@ -112,4 +113,5 @@
 </main>
 <footer><div class="wrap">© <span id="year"></span> TheMaxTool | <a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a> | <a href="./contact.html">Contact</a></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="./pdf-tools-guide.html">PDF Tools</a><a href="./image-resize-and-format-guide.html">Image Tools</a><a href="./gst-calculator-guide.html">Finance Tools</a><a href="./json-base64-url-guide.html">Developer Tools</a></nav></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script src="./emi-tool.js" defer></script>
 </body></html>
