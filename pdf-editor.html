@@ -289,7 +289,7 @@ pdfUpload.addEventListener('change', async e => {
   if (!file) { uploadStatus.textContent = 'No file selected. Please choose a PDF.'; return; }
   uploadStatus.textContent = 'Checking ' + file.name + '…';
   if (file.size > 100 * 1024 * 1024) { uploadStatus.textContent = 'This PDF is very large (over 100 MB). Please choose a smaller file.'; pdfUpload.value = ''; return; }
-  if (!/^application\/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) { uploadStatus.textContent = 'Please choose a valid PDF file.'; pdfUpload.value = ''; return; }
+  if (file.type && file.type !== 'application/pdf' && !/\.pdf$/i.test(file.name)) { uploadStatus.textContent = 'Please choose a valid PDF file.'; pdfUpload.value = ''; return; }
   try {
     if (!window.pdfjsLib || !window.PDFLib) throw new Error('A PDF library did not load. Check your internet connection, then reload this page.');
     const bytes = await file.arrayBuffer();
