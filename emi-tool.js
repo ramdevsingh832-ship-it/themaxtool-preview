@@ -253,3 +253,48 @@
     form.reset();errorBox.hidden=true;output.hidden=true;placeholder.hidden=false;
   });
 })();
+
+/* Age calculator: calendar interval and elapsed UTC days. */
+(() => {
+  'use strict';
+  const form=document.getElementById('ageForm');
+  if(!form)return;
+  const dobInput=document.getElementById('ageDob');
+  const refInput=document.getElementById('ageReference');
+  const errorBox=document.getElementById('ageError');
+  const output=document.getElementById('ageOutput');
+  const placeholder=document.getElementById('agePlaceholder');
+  const pad=n=>String(n).padStart(2,'0');
+  const toIso=date=>date.getFullYear()+'-'+pad(date.getMonth()+1)+'-'+pad(date.getDate());
+  const parse=value=>{
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+    if(!m)return null;
+    const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]);
+    const date=new Date(Date.UTC(y,mo-1,d));
+    return date.getUTCFullYear()===y&&date.getUTCMonth()===mo-1&&date.getUTCDate()===d?{y,m:mo,d,utc:date}:null;
+  };
+  refInput.value=toIso(new Date());
+  function fail(message){errorBox.textContent=message;errorBox.hidden=false;output.hidden=true;placeholder.hidden=true;}
+  form.addEventListener('submit',event=>{
+    event.preventDefault();errorBox.hidden=true;
+    const birth=parse(dobInput.value),reference=parse(refInput.value);
+    if(!birth||!reference){fail('Please select two valid dates.');return;}
+    if(reference.utc<birth.utc){fail('Reference date cannot be earlier than date of birth.');return;}
+    let years=reference.y-birth.y,months=reference.m-birth.m,days=reference.d-birth.d;
+    if(days<0){
+      months--;
+      const previousMonth=reference.m===1?12:reference.m-1;
+      const previousYear=reference.m===1?reference.y-1:reference.y;
+      days+=new Date(Date.UTC(previousYear,previousMonth,0)).getUTCDate();
+    }
+    if(months<0){years--;months+=12;}
+    const totalDays=Math.round((reference.utc-birth.utc)/86400000);
+    document.getElementById('ageYmd').textContent=years+' years, '+months+' months, '+days+' days';
+    document.getElementById('ageTotalDays').textContent=totalDays.toLocaleString('en-IN');
+    document.getElementById('ageShownReference').textContent=reference.d+'/'+pad(reference.m)+'/'+reference.y;
+    placeholder.hidden=true;output.hidden=false;
+  });
+  document.getElementById('ageReset').addEventListener('click',()=>{
+    form.reset();refInput.value=toIso(new Date());errorBox.hidden=true;output.hidden=true;placeholder.hidden=false;
+  });
+})();
