@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Static quality and lightweight performance checks for TheMaxTool preview."""
+# Keep the audit script in sync with the optimized social preview asset.
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
