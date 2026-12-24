@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Create a compact 1200x630 social preview image from the approved PNG."""
+# Reproducible, preview-only asset optimization.
 from pathlib import Path
 import re
 from PIL import Image
