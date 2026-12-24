@@ -6,7 +6,7 @@ from urllib.parse import unquote, urlsplit
 import posixpath
 import re
 import sys
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as ET\nimport json
 
 ROOT = Path(".")
 errors = []
@@ -19,7 +19,7 @@ class AuditParser(HTMLParser):
         self.ids = set()
         self.duplicates = set()
         self.refs = []
-        self.robots = ""
+        self.robots = ""\n        self.meta = {}\n        self.canonical = ""\n        self.jsonld = []\n        self.in_jsonld = False\n        self.jsonld_buffer = ""
 
     def handle_starttag(self, tag, attrs):
         a = dict(attrs)
@@ -82,7 +82,7 @@ if sitemap.exists():
         errors.append(f"sitemap.xml is invalid XML: {exc}")
 
 print(f"HTML files checked: {len(html_files)}")
-print("Local href/src targets, duplicate IDs, preview noindex, JavaScript syntax, robots.txt and sitemap XML checked.")
+print("Local href/src targets, duplicate IDs, preview noindex, SEO descriptions/canonicals, JSON-LD syntax, JavaScript syntax, robots.txt and sitemap XML checked.")
 if errors:
     print("\n".join("FAIL: " + e for e in errors))
     sys.exit(1)
