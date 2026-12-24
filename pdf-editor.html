@@ -59,7 +59,7 @@
   canvas#pdfCanvas{display:block}
   .text-detect-layer,.overlay-layer{position:absolute;inset:0;overflow:hidden}
   .text-detect-layer.textLayer{position:absolute;left:0;top:0;right:0;bottom:0;overflow:hidden;line-height:1;text-align:initial;transform-origin:0 0;pointer-events:auto;user-select:text;-webkit-user-select:text;z-index:2;opacity:1}
-  .text-detect-layer.textLayer span,.text-detect-layer.textLayer br{position:absolute;color:transparent;white-space:pre;transform-origin:0 0;cursor:text}
+  .text-detect-layer.textLayer span{position:absolute;color:transparent;white-space:pre;transform-origin:0 0;cursor:text;user-select:text;-webkit-user-select:text}\n  .text-detect-layer.textLayer br{display:none}\n  .text-detect-layer.textLayer{user-select:text;-webkit-user-select:text}
   .text-detect-layer.textLayer ::selection{background:rgba(99,102,241,.16);color:transparent}
   .overlay-layer{pointer-events:none;z-index:3}
   .el-item{position:absolute;cursor:move;border:1.5px dashed transparent;padding:1px 3px;line-height:1.15;pointer-events:auto}
@@ -398,73 +398,103 @@ async function extractClickableText(page, viewport) {
   await task.promise;
 
   const selectWordAtPoint = ev => {
-    if (mode !== 'text' || ev.target.closest('.el-item')) return;
-    const caret = document.caretRangeFromPoint
+    // A tap on the PDF text layer must never fall through to the stage's
+    // "add new text" handler, even if the browser cannot return a caret.
+    if (mode !== 'text') return;
+    ev.preventDefault();
+    ev.stopPropagation();
+
+    const span = ev.target.closest && ev.target.closest('span');
+    if (!span || !detectLayer.contains(span)) return;
+
+    let caret = document.caretRangeFromPoint
       ? document.caretRangeFromPoint(ev.clientX, ev.clientY)
-      : (() => {
-          const pos = document.caretPositionFromPoint && document.caretPositionFromPoint(ev.clientX, ev.clientY);
-          if (!pos) return null;
-          const range = document.createRange();
-          range.setStart(pos.offsetNode, pos.offset);
-          range.collapse(true);
-          return range;
-        })();
-    if (!caret || !detectLayer.contains(caret.startContainer)) return;
-    const node = caret.startContainer;
-    if (node.nodeType !== Node.TEXT_NODE) return;
-    const text = node.textContent || '';
-    const offset = caret.startOffset;
-    const wordPattern = /[\\p{L}\\p{N}_]+(?:['’.-][\\p{L}\\p{N}_]+)*/gu;
-    let match;
-    while ((match = wordPattern.exec(text))) {
-      if (offset < match.index || offset > match.index + match[0].length) continue;
-      const range = document.createRange();
-      range.setStart(node, match.index);
-      range.setEnd(node, match.index + match[0].length);
-      const rect = range.getBoundingClientRect();
-      const stageRect = stage.getBoundingClientRect();
-      const bounds = {
-        x: rect.left - stageRect.left - stage.clientLeft,
-        y: rect.top - stageRect.top - stage.clientTop,
-        w: rect.width,
-        h: rect.height
-      };
-      if (!bounds.w || !bounds.h) return;
-      const blockId = `p${currentPage}_text_${Date.now()}_${match.index}`;
-      const fontStyle = getComputedStyle(node.parentElement);
-      const newId = Date.now() + match.index;
-      items.push({
-        id: newId,
-        sourceBlockId: blockId,
-        page: currentPage,
-        type: 'text',
-        isReplacement: true,
-        origX: bounds.x - 1,
-        origY: bounds.y - 1,
-        origW: bounds.w + 2,
-        origH: bounds.h + 2,
-        x: bounds.x - 1,
-        y: bounds.y - 1,
-        text: match[0],
-        size: Math.max(8, parseFloat(fontStyle.fontSize) || bounds.h),
-        fontBold: /bold|[6-9]00/.test(fontStyle.fontWeight),
-        fontItalic: fontStyle.fontStyle === 'italic',
-        color: document.getElementById('fontColor').value
-      });
-      selectedId = newId;
-      document.getElementById('fontSize').value = Math.max(8, Math.round(parseFloat(fontStyle.fontSize) || bounds.h));
-      renderOverlay();
-      setTimeout(() => {
-        const editor = document.querySelector(`[data-id="${newId}"] .el-text`);
-        if (editor) {
-          editor.focus();
-          document.execCommand('selectAll', false, null);
-        }
-      }, 20);
-      ev.preventDefault();
-      ev.stopPropagation();
-      return;
+      : null;
+    if (!caret && document.caretPositionFromPoint) {
+      const pos = document.caretPositionFromPoint(ev.clientX, ev.clientY);
+      if (pos) {
+        caret = document.createRange();
+        caret.setStart(pos.offsetNode, pos.offset);
+        caret.collapse(true);
+      }
     }
+
+    // Android browsers sometimes report the span rather than its text node.
+    // In that case estimate the character offset within this one PDF.js span.
+    let node = caret && caret.startContainer;
+    let offset = caret && caret.startOffset;
+    if (!node || node.nodeType !== Node.TEXT_NODE || !span.contains(node)) {
+      node = span.firstChild;
+      if (!node || node.nodeType !== Node.TEXT_NODE) return;
+      const r = span.getBoundingClientRect();
+      const ratio = r.width ? Math.max(0, Math.min(1, (ev.clientX - r.left) / r.width)) : 0;
+      offset = Math.round((node.textContent || '').length * ratio);
+    }
+
+    const text = node.textContent || '';
+    const wordPattern = /[\\p{L}\\p{N}_]+(?:['’.-][\\p{L}\\p{N}_]+)*/gu;
+    let match, chosen = null;
+    while ((match = wordPattern.exec(text))) {
+      if (offset >= match.index && offset <= match.index + match[0].length) {
+        chosen = match;
+        break;
+      }
+    }
+    // If tap lands on punctuation/spacing inside a text span, choose the
+    // nearest word in that same span instead of silently adding a new textbox.
+    if (!chosen) {
+      wordPattern.lastIndex = 0;
+      let bestDistance = Infinity;
+      while ((match = wordPattern.exec(text))) {
+        const distance = offset < match.index ? match.index - offset : offset - (match.index + match[0].length);
+        if (distance < bestDistance) { bestDistance = distance; chosen = match; }
+      }
+    }
+    if (!chosen) return;
+
+    const range = document.createRange();
+    range.setStart(node, chosen.index);
+    range.setEnd(node, chosen.index + chosen[0].length);
+    const rect = range.getBoundingClientRect();
+    const stageRect = stage.getBoundingClientRect();
+    const bounds = {
+      x: rect.left - stageRect.left - stage.clientLeft,
+      y: rect.top - stageRect.top - stage.clientTop,
+      w: rect.width,
+      h: rect.height
+    };
+    if (!bounds.w || !bounds.h) return;
+
+    const blockId = `p${currentPage}_text_${Date.now()}_${chosen.index}`;
+    const fontStyle = getComputedStyle(span);
+    const newId = Date.now() + chosen.index;
+    items.push({
+      id: newId,
+      sourceBlockId: blockId,
+      page: currentPage,
+      type: 'text',
+      isReplacement: true,
+      origX: bounds.x - 1,
+      origY: bounds.y - 1,
+      origW: bounds.w + 2,
+      origH: bounds.h + 2,
+      x: bounds.x - 1,
+      y: bounds.y - 1,
+      text: chosen[0],
+      size: Math.max(8, parseFloat(fontStyle.fontSize) || bounds.h),
+      fontBold: /bold|[6-9]00/.test(fontStyle.fontWeight),
+      fontItalic: fontStyle.fontStyle === 'italic',
+      color: document.getElementById('fontColor').value
+    });
+    selectedId = newId;
+    renderOverlay();
+    setTimeout(() => {
+      const editor = document.querySelector(`[data-id="${newId}"] .el-text`);
+      if (editor) {
+        editor.focus();
+        document.execCommand('selectAll', false, null);
+      }
+    }, 20);
   };
   detectLayer.onclick = selectWordAtPoint;
   detectLayer.style.pointerEvents = mode === 'text' ? 'auto' : 'none';
