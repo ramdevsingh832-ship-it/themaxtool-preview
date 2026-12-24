@@ -34,6 +34,14 @@
     },
     {
       "@type": "Question",
+      "name": "What figures does the calculator show?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It shows the estimated Maturity Amount, the original Principal and Interest Earned. Interest Earned is the maturity estimate minus the principal. It does not calculate tax, TDS or premature-withdrawal proceeds."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "Does the formula use quarterly compounding?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -76,16 +84,18 @@
 <h2>What is a fixed deposit (FD)?</h2>
 <p>A fixed deposit is a bank or financial-institution deposit kept for an agreed period at a stated interest rate. In a cumulative FD, interest is added to the deposit balance and paid with the principal at maturity. This FD calculator estimates that maturity value from the amount deposited, annual interest rate and tenure. It is useful for comparing hypothetical deposit sizes and terms before checking a bank's current offer. The estimate is not a live rate quote and does not open an account.</p>
 <h2>Formula used by this calculator</h2>
-<p>This tool uses quarterly compounding: M = P × (1 + R/4)<sup>4Y</sup>. Here M is the estimated maturity amount, P is the principal, R is the annual interest rate written as a decimal, and Y is the tenure in years. The calculation first converts the annual rate into a quarterly rate and then compounds it over four quarters per year. Estimated interest is M − P.</p>
+<p>This tool uses quarterly compounding: M = P × (1 + R/4)<sup>4Y</sup>. Here M is the estimated maturity amount, P is the principal, R is the annual interest rate written as a decimal, and Y is the tenure in years. In the implementation, the entered percentage is divided by 100 and then by four, and the result is compounded over four periods per year. Estimated interest is M − P. The calculator assumes the stated rate applies for the full tenure and does not model bank-specific day counts, broken periods or rate changes.</p>
 <p>For example, if you enter ₹1,00,000 at an assumed 7% per year for 3 years, the calculator applies the quarterly-compounding formula to the inputs. A bank may use additional day-count, rounding or product-specific rules, so its maturity advice is the authoritative figure. ICICI Bank explains the compound-interest formula and quarterly compounding for cumulative FDs in its <a href="https://www.icici.bank.in/personal-banking/deposits/fixed-deposit/fd-calculator" target="_blank" rel="noopener">official FD calculator guide</a>.</p>
 <h2>How to use the FD calculator</h2>
-<ol><li>Open the interactive FD calculator using the button above.</li><li>Enter the principal amount you plan to deposit.</li><li>Enter the annual interest rate quoted by the bank, as a percentage.</li><li>Enter the tenure in years.</li><li>Review the estimated maturity amount, principal and interest earned.</li><li>Compare the estimate with the bank's official calculator or written deposit advice before booking.</li></ol>
+<ol><li>Open the interactive FD calculator using the button above.</li><li>Enter the deposit principal in rupees.</li><li>Enter the annual interest rate as a percentage.</li><li>Enter the tenure in years.</li><li>Review Maturity Amount, Principal and Interest Earned.</li><li>Compare the estimate with the bank's official calculator or written deposit advice before booking.</li></ol>
+<h2>What the calculator displays</h2><p>The calculator uses the entered principal, annual interest percentage and number of years to estimate a cumulative deposit's maturity value. It displays three figures: Maturity Amount, Principal and Interest Earned. Interest Earned is calculated as the estimated maturity amount minus the original principal. It does not display a monthly or quarterly payout schedule, tax, TDS or premature-closure value.</p>
 <h2>What affects FD returns?</h2>
 <p>The principal, interest rate, tenure and compounding frequency affect the maturity amount. Banks may publish different rates for different tenures and customer categories. Senior-citizen rates, special schemes, premature withdrawal penalties, payout choices and tax deduction at source can also affect the amount received. A cumulative deposit and a monthly or quarterly payout deposit have different cash-flow patterns; this page's formula is for a cumulative quarterly-compounding estimate.</p>
 <h2>Important checks before opening an FD</h2>
 <p>Verify the rate and tenure on the bank's official website on the day you book the deposit. Check minimum deposit amounts, auto-renewal settings, nomination, premature closure terms and whether the quoted rate applies to your customer category. Interest may be taxable under applicable law. Do not treat the estimate as a guaranteed return if the entered rate or product terms are not confirmed.</p>
 <h2>Frequently asked questions</h2>
 <h3>Does this calculator show live bank FD rates?</h3><p>No. Enter the annual rate offered by your bank and verify it directly before booking.</p>
+<h3>What figures does the calculator show?</h3><p>It shows the estimated Maturity Amount, the original Principal and Interest Earned. Interest Earned is the maturity estimate minus the principal. It does not calculate tax, TDS or premature-withdrawal proceeds.</p>
 <h3>Does the formula use quarterly compounding?</h3><p>Yes. It applies the entered annual rate divided by four for four compounding periods per year.</p>
 <h3>Is this suitable for monthly interest payout FDs?</h3><p>No. The estimate is for cumulative quarterly compounding, not a periodic-interest payout product.</p>
 <h3>Can premature withdrawal change the maturity amount?</h3><p>Yes. A bank may recalculate interest and apply a penalty under the deposit terms.</p>
