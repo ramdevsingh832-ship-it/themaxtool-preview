@@ -64,7 +64,7 @@
   .el-item{position:absolute;cursor:move;border:1.5px dashed transparent;padding:1px 3px;line-height:1.15;pointer-events:auto}
   .el-item.el-whiteout,.el-item.el-highlight,.el-item.el-img{touch-action:none}
   .el-item:hover,.el-item.selected{border-color:var(--blue);background:rgba(79,70,229,.06)}
-  .el-item.replaced-text{background:#ffffff;box-shadow:0 0 0 2px #ffffff}
+  .el-item.replaced-text{background:#ffffff!important;box-shadow:none!important;box-sizing:border-box;overflow:visible}\n  .el-item.replaced-text .el-text{display:block;width:100%;min-height:100%;box-sizing:border-box}
   .el-text{outline:none;min-width:24px;white-space:pre-wrap;font-family:Helvetica,Arial,sans-serif;font-weight:400;cursor:text;user-select:text;-webkit-user-select:text}
   .el-del{position:absolute;top:-11px;right:-11px;width:22px;height:22px;border-radius:50%;background:#ef4444;color:#fff;border:none;font-size:12px;font-weight:800;display:none;place-items:center;cursor:pointer;z-index:5}
   .move-handle{position:absolute;top:-11px;left:-11px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;display:none;place-items:center;cursor:move;z-index:5;touch-action:none;user-select:none}
@@ -410,8 +410,8 @@ async function extractClickableText(page, viewport) {
         isReplacement: true,
         origX: x - 2,
         origY: y - 1,
-        origW: Math.max(width + 8, 28),
-        origH: fontHeight * 1.25,
+        origW: Math.max(width + 14, 34),
+        origH: Math.max(fontHeight * 1.45, 16),
         x: x - 2,
         y: y - 1,
         text: item.str,
@@ -484,6 +484,13 @@ function renderOverlay() {
     wrap.dataset.id = it.id;
     wrap.style.left = it.x + 'px';
     wrap.style.top = it.y + 'px';
+    // Replacement overlays must fully cover the original PDF text bounds.
+    if (it.isReplacement) {
+      wrap.style.width = Math.max(28, it.origW || 0) + 'px';
+      wrap.style.height = Math.max(14, it.origH || 0) + 'px';
+      wrap.style.background = '#fff';
+      wrap.style.boxShadow = 'none';
+    }
 
     if (it.type === 'text') {
       const span = document.createElement('div');
