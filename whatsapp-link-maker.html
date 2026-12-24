@@ -78,12 +78,13 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
 }
 </script>
+<link rel="stylesheet" href="./emi-tool.css">
 </head>
 <body>
 <header><div class="wrap"><a href="./">TheMaxTool</a><span style="float:right"><a href="./#tools">All Tools</a></span></div></header>
 <main class="wrap">
 <section class="hero"><p style="color:#4f46e5;font-weight:bold">FREE ONLINE TOOL</p><h1>WhatsApp Link Maker</h1><p class="muted">Create a WhatsApp chat link with a simple browser-based workflow.</p></section>
-<section class="panel"><h2>Open WhatsApp Link Maker</h2><p>Use the interactive WhatsApp Link Maker on TheMaxTool. The tool opens in the main workspace and is designed for mobile and desktop browsers.</p><a class="primary" href="./?tool=whatsapp#tools">Open WhatsApp Link Maker →</a><p class="muted">If it does not open automatically, find WhatsApp Link Maker in the tool list on the homepage.</p></section>
+<section class="panel emi-tool"><h2>WhatsApp Link Maker</h2><p class="emi-intro">Runs locally in your browser; your input is not uploaded by this calculator.</p><div class="emi-layout"><form class="emi-inputs" id="waForm"><label class="emi-field">Phone number with country code<input id="waPhone" inputmode="tel" placeholder="e.g. 919876543210"></label><label class="emi-field">Message (optional)<textarea id="waMessage" rows="4" placeholder="Hello!"></textarea></label><div class="emi-actions"><button class="emi-calculate" type="button" id="waGenerate">Generate link</button></div></form><div class="emi-results"><h3>Result</h3><div id="waResult" hidden><label class="emi-field">WhatsApp link<input id="waOutput" readonly></label><button type="button" id="waCopy">Copy link</button><a id="waOpen" target="_blank" rel="noopener">Open WhatsApp</a></div></div></div></section>
 <article>
 <h2>What is a WhatsApp chat link?</h2>
 <p>A WhatsApp chat link uses a phone number in international format to open a conversation without first saving that number in contacts. A business may place the link on a website, online catalogue, social profile, invoice or customer-support page. The link can also include a prefilled message so the visitor has a useful starting point. It does not send the message automatically: the person opening WhatsApp can review, edit and send it themselves.</p>
@@ -113,4 +114,5 @@
 </main>
 <footer><div class="wrap">© <span id="year"></span> TheMaxTool | <a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a> | <a href="./contact.html">Contact</a></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="./pdf-tools-guide.html">PDF Tools</a><a href="./image-resize-and-format-guide.html">Image Tools</a><a href="./gst-calculator-guide.html">Finance Tools</a><a href="./json-base64-url-guide.html">Developer Tools</a></nav></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script src="./emi-tool.js" defer></script>
 </body></html>
