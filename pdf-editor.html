@@ -232,7 +232,31 @@ header{padding:12px 14px}.logo{font-size:19px}header>div{width:100%;justify-cont
 
 <script>
 document.getElementById('yr').textContent = new Date().getFullYear();
-pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+if (window.pdfjsLib) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+function loadScriptFallback(url) {
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = url;
+    script.onload = resolve;
+    script.onerror = () => reject(new Error('Could not load PDF library from ' + url));
+    document.head.appendChild(script);
+  });
+}
+async function ensurePdfEditorLibraries() {
+  if (!window.pdfjsLib) {
+    try { await loadScriptFallback('https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js'); }
+    catch (first) { await loadScriptFallback('https://unpkg.com/pdfjs-dist@3.11.174/build/pdf.min.js'); }
+  }
+  if (!window.PDFLib) {
+    try { await loadScriptFallback('https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js'); }
+    catch (first) { await loadScriptFallback('https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js'); }
+  }
+  if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  }
+}
 
 let rawPdfBytes = null, pdfJsDoc = null, currentPage = 1, totalPages = 1, scale = 1.4;
 let mode = 'text', items = [], selectedId = null, detectedBlocks = [];
@@ -290,7 +314,8 @@ pdfUpload.addEventListener('change', async e => {
   uploadStatus.textContent = 'Opening ' + file.name + '…';
   if (file.size > 100 * 1024 * 1024) { uploadStatus.textContent = 'This PDF is very large (over 100 MB). Please choose a smaller file.'; pdfUpload.value = ''; return; }
   try {
-    if (!window.pdfjsLib) throw new Error('PDF preview library did not load. Check internet and reload.');
+    await ensurePdfEditorLibraries();
+    if (!window.pdfjsLib || !window.PDFLib) throw new Error('PDF libraries could not load. Check your internet connection and reload this page.');
     const bytes = await file.arrayBuffer();
     const signature = new TextDecoder().decode(bytes.slice(0, 5));
     if (signature !== '%PDF-') throw new Error('This file does not contain a valid PDF header.');
