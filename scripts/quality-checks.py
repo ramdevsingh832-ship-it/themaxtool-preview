@@ -71,7 +71,7 @@ if js.exists():
         errors.append("emi-tool.js syntax error: " + (result.stderr.strip() or result.stdout.strip()))
 
 robots = ROOT / "robots.txt"
-if not robots.exists() or not re.search(r"(?im)^Disallow:\\s*/\\s*$", robots.read_text(encoding="utf-8")):
+if not robots.exists() or not re.search(r"(?im)^Disallow:\s*/\s*$", robots.read_text(encoding="utf-8")):
     errors.append("robots.txt must keep Disallow: / for the preview")
 
 sitemap = ROOT / "sitemap.xml"
@@ -84,6 +84,6 @@ if sitemap.exists():
 print(f"HTML files checked: {len(html_files)}")
 print("Local href/src targets, duplicate IDs, preview noindex, JavaScript syntax, robots.txt and sitemap XML checked.")
 if errors:
-    print("\\n".join("FAIL: " + e for e in errors))
+    print("\n".join("FAIL: " + e for e in errors))
     sys.exit(1)
 print("PASS: all static quality checks.")
