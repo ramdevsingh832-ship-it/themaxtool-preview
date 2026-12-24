@@ -65,7 +65,7 @@
   .el-item.el-whiteout,.el-item.el-highlight,.el-item.el-img{touch-action:none}
   .el-item:hover,.el-item.selected{border-color:var(--blue);background:rgba(79,70,229,.06)}
   .el-item.replaced-text{background:#ffffff;box-shadow:0 0 0 2px #ffffff}
-  .el-text{outline:none;min-width:24px;white-space:pre-wrap;font-family:Helvetica,Arial,sans-serif;font-weight:500;cursor:text;user-select:text;-webkit-user-select:text}
+  .el-text{outline:none;min-width:24px;white-space:pre-wrap;font-family:Helvetica,Arial,sans-serif;font-weight:400;cursor:text;user-select:text;-webkit-user-select:text}
   .el-del{position:absolute;top:-11px;right:-11px;width:22px;height:22px;border-radius:50%;background:#ef4444;color:#fff;border:none;font-size:12px;font-weight:800;display:none;place-items:center;cursor:pointer;z-index:5}
   .move-handle{position:absolute;top:-11px;left:-11px;width:22px;height:22px;border-radius:50%;background:var(--blue);color:#fff;font-size:12px;display:none;place-items:center;cursor:move;z-index:5;touch-action:none;user-select:none}
   .el-item:hover .el-del,.el-item.selected .el-del,.el-item:hover .move-handle,.el-item.selected .move-handle{display:grid}
@@ -382,7 +382,11 @@ async function extractClickableText(page, viewport) {
     const y = tx[5] - fontHeight;
     const blockId = `p${currentPage}_t${idx}`;
 
-    detectedBlocks.push({ blockId, str: item.str, x, y, w: Math.max(width, 20), h: fontHeight * 1.18 });
+    const pdfTextStyle = textContent.styles && textContent.styles[item.fontName] ? textContent.styles[item.fontName] : {};
+    const sourceFontName = String(pdfTextStyle.fontFamily || item.fontName || '');
+    const fontBold = /bold|black|heavy|demi|semibold/i.test(sourceFontName);
+    const fontItalic = /italic|oblique/i.test(sourceFontName);
+    detectedBlocks.push({ blockId, str: item.str, x, y, w: Math.max(width, 20), h: fontHeight * 1.18, fontFamily: sourceFontName, fontBold, fontItalic });
 
     // Skip if the user already converted this block into an edited item
     if (items.some(it => it.sourceBlockId === blockId)) return;
@@ -412,6 +416,9 @@ async function extractClickableText(page, viewport) {
         y: y - 1,
         text: item.str,
         size: Math.max(10, Math.round(fontHeight)),
+        fontFamily: sourceFontName,
+        fontBold,
+        fontItalic,
         color: document.getElementById('fontColor').value
       });
       selectedId = newId;
@@ -484,6 +491,8 @@ function renderOverlay() {
       span.contentEditable = true;
       span.textContent = it.text;
       span.style.fontSize = it.size + 'px';
+      span.style.fontWeight = it.fontBold ? '700' : '400';
+      span.style.fontStyle = it.fontItalic ? 'italic' : 'normal';
       span.style.color = it.color;
       span.oninput = () => { it.text = span.innerText; };
       span.onfocus = () => select(it.id);
@@ -594,7 +603,15 @@ async function getTextFont(pdfDoc, textItems) {
   const hasUnsupportedScript = textValues.some(str => /[^\u0000-\u00ff\u0900-\u097f]/.test(str));
   if (hasUnsupportedScript) throw new Error('This version supports Hindi (Devanagari) and Latin text. Other writing systems or emoji are not supported yet.');
   const needsUnicode = textValues.some(hasDevanagari);
-  if (!needsUnicode) return pdfDoc.embedFont(PDFLib.StandardFonts.Helvetica);
+  if (!needsUnicode) {
+    const styledText = textItems.find(it => it.type === 'text' && (it.fontBold || it.fontItalic));
+    const standardFont = styledText
+      ? (styledText.fontBold && styledText.fontItalic ? PDFLib.StandardFonts.HelveticaBoldOblique
+        : styledText.fontBold ? PDFLib.StandardFonts.HelveticaBold
+        : PDFLib.StandardFonts.HelveticaOblique)
+      : PDFLib.StandardFonts.Helvetica;
+    return pdfDoc.embedFont(standardFont);
+  }
 
   if (!window.fontkit) throw new Error('Hindi font engine did not load. Check your internet connection and try again.');
   if (!devanagariFontBytesPromise) {
