@@ -784,23 +784,28 @@ document.getElementById('applySaveBtn').onclick = async () => {
   }
 };
 </script>
-<style>.breadcrumbs{font-size:13px;color:#64748b;margin:12px 20px}.breadcrumbs a{color:#4f46e5}.seo-extra{max-width:900px;margin:24px auto;padding:20px;background:#fff;border:1px solid #cbd5e1;border-radius:16px;line-height:1.7}.seo-extra h2{margin-top:20px}</style><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="./">Home</a> › <a href="./#tools">PDF Tools</a> › <span aria-current="page">PDF Editor</span></nav><section class="seo-extra">
-<h2>How to edit a PDF in your browser</h2>
-<ol><li>Choose a PDF file from your device and wait for the pages to render.</li><li>Select the page and choose an available action, such as adding text, a signature image or a highlight.</li><li>Position the change carefully and review the page at normal size.</li><li>Save a new PDF copy and open the downloaded file to check the result.</li></ol>
-<h2>What this PDF editor can and cannot change</h2>
-<p>The editor can detect selectable text exposed by the PDF text layer, add new text, place images, and draw whiteout or highlight overlays. When you edit detected text, the editor visually covers its original area with a white rectangle and draws replacement text on top. This is an overlay technique, not a direct rewrite of the original PDF text object. It may not match the original font, spacing, background or layout perfectly.</p>
-<p>Scanned pages are usually images rather than selectable text, so the editor cannot automatically recognise or rewrite their words with OCR. It also does not provide full editing of interactive form fields or complex page layouts. Keep the original PDF and compare the saved copy carefully.</p>
-<h2>What to check before sharing</h2>
-<p>PDF files can contain selectable text, vector artwork, embedded images or scanned page pictures. A scanned page is usually stored as an image, so its original text may not be directly editable. Fonts and page layouts can also render differently across browsers. After saving, open the exported PDF and compare every edited page with the original. Check page order, text alignment, image placement and whether any content has shifted.</p>
-<h2>Text, fonts and language support</h2>
-<p>The current editor supports Latin text and Hindi in Devanagari when its Hindi font dependency loads successfully. Other writing systems and emoji are not supported for newly added or replacement text. The replacement text may look different from the original because the editor uses its own font and size controls. Review the exported PDF on the device and software that will receive it.</p>
-<h2>Privacy and signature limitations</h2>
-<p>The selected PDF is processed in your browser using client-side PDF libraries. Supporting libraries load from third-party content delivery networks, and the Hindi font is fetched from a third-party host when needed. Avoid using a shared or public computer for confidential documents. Adding a signature image creates a visual mark; it is not a certificate-based digital signature and may not satisfy an authority that requires cryptographic signing. Use an official signing process whenever the receiving organisation requires one.</p>
-<h2>Important note about whiteout and redaction</h2>
-<p>A whiteout shape and the white box used for text replacement only cover content visually. They do not securely remove the underlying information; original text may remain embedded in the PDF and could still be recovered or exposed. Do not use this editor to redact passwords, account details, identity information or other confidential content. Use a dedicated redaction tool that permanently removes underlying data, then verify the result before sharing it.</p>
-<h2>Related tools and guide</h2>
-<p>For image changes, try the <a href="./image-compressor.html">Image Compressor</a> or <a href="./image-to-pdf.html">Image to PDF</a> tool. Read the <a href="./pdf-tools-guide.html">PDF tools guide</a> for more browser-based document workflows.</p>
-<p class="muted" style="font-size:12px">Content reviewed: 9 December 2026.</p>
+<style>.breadcrumbs{font-size:13px;color:#64748b;margin:12px 20px}.breadcrumbs a{color:#4f46e5}.seo-extra{max-width:900px;margin:24px auto;padding:20px;background:#fff;border:1px solid #cbd5e1;border-radius:16px;line-height:1.7}.seo-extra h2{margin-top:20px}</style><nav class="breadcrumbs" aria-label="Breadcrumb"><a href="./">Home</a> › <a href="./#tools">PDF Tools</a> › <span aria-current="page">PDF Editor</span></nav><section class="seo-extra" aria-labelledby="pdf-editor-about">
+<h2 id="pdf-editor-about">About TheMaxTool PDF Editor</h2>
+<p>Need to make a quick change to a PDF? TheMaxTool PDF Editor lets you add text, place a signature image, highlight content and cover unwanted areas directly in your browser. No account is needed, and your selected PDF is processed on your device.</p>
+<div class="about-feature-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:18px 0">
+<div style="padding:15px;border:1px solid #dbe3f0;border-radius:12px;background:#fff"><strong>✍️ Add or replace text</strong><p style="margin:6px 0 0">Add new text or select detected text to place a visual replacement over it.</p></div>
+<div style="padding:15px;border:1px solid #dbe3f0;border-radius:12px;background:#fff"><strong>🖼️ Insert a signature image</strong><p style="margin:6px 0 0">Add an image, then move and resize it to fit the page.</p></div>
+<div style="padding:15px;border:1px solid #dbe3f0;border-radius:12px;background:#fff"><strong>🖍️ Highlight and whiteout</strong><p style="margin:6px 0 0">Place simple visual overlays to mark or cover page areas.</p></div>
+</div>
+<h2>How to use the PDF editor</h2>
+<ol><li>Choose a PDF from your device and wait for the page to appear.</li><li>Use the page controls to move through the document.</li><li>Select a tool, then click or tap the page to add text, an image, a highlight or a whiteout shape.</li><li>Move or resize added items and check each edited page.</li><li>Select <b>Apply Changes &amp; Download PDF</b>, then open the saved copy to verify the result.</li></ol>
+<h2>What you can edit—and what you cannot</h2>
+<p>The editor can work with selectable text exposed by a PDF's text layer. Replacing detected text is a visual overlay: the old area is covered with a white rectangle and the new text is drawn on top. It does not rewrite the original text object, and the replacement may not perfectly match the original font, spacing, background or layout.</p>
+<p>Scanned pages are generally stored as images, so their words cannot be automatically selected or rewritten here. This editor does not include OCR, full interactive-form editing or advanced page-layout editing. Latin text and Hindi (Devanagari) are supported for added text when the Hindi font dependency loads; other writing systems and emoji are not currently supported.</p>
+<h2>Privacy and file handling</h2>
+<p>Your selected PDF is processed in your browser; the editor's code does not upload it to TheMaxTool's server. The page loads supporting PDF libraries from third-party content delivery networks, and the Hindi font is fetched from a third-party host when required. For sensitive documents, use a trusted device and network, and avoid shared or public computers.</p>
+<h2>Important: whiteout is not secure redaction</h2>
+<p>Whiteout and text-replacement boxes only cover content visually. They do not permanently remove the original information, which may remain embedded in the PDF. <b>Do not use these overlays to hide passwords, account numbers, identity details or other confidential information.</b> For secure redaction, use a dedicated tool that permanently removes underlying content and verify the exported file before sharing.</p>
+<h2>Signature image disclaimer</h2>
+<p>An inserted signature is only an image placed on the page. It is not a certificate-based cryptographic digital signature and may not meet an organisation's signing requirements. Use an approved digital-signing service whenever a verified digital certificate is required.</p>
+<h2>Related tools</h2>
+<p>Need to prepare a document or image? Try the <a href="./image-to-pdf.html">Image to PDF</a> tool, reduce image size with the <a href="./image-compressor.html">Image Compressor</a>, or explore the <a href="./pdf-tools-guide.html">PDF tools guide</a>.</p>
+<p class="muted" style="font-size:12px">TheMaxTool PDF Editor · Browser-based document editing</p>
 </section><footer>© <span id="yr"></span> TheMaxTool • Free Browser PDF Editor • <a href="./privacy.html" style="color:var(--blue)">Privacy Policy</a><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="./pdf-tools-guide.html">PDF Tools</a><a href="./image-resize-and-format-guide.html">Image Tools</a><a href="./gst-calculator-guide.html">Finance Tools</a><a href="./json-base64-url-guide.html">Developer Tools</a></nav></footer>
 </body>
 </html>
