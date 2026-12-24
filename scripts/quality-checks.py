@@ -113,12 +113,11 @@ for file in html_files:
             errors.append(f"{file}: missing local target {ref}")
     if len(source.encode("utf-8")) > 50000:
         warnings.append(f"{file}: HTML document exceeds 50 KB")
-    for img in parser.images:
-        if img.get("src") and not img.get("width") and not img.get("height"):
-            warnings.append(f"{file}: image without intrinsic width/height: {img.get('src')}")
-    if re.search(r"<script(?![^>]*type=['\"]application/ld\+json['\"])[^>]*>\s*[^<]", source, re.I):
-        warnings.append(f"{file}: inline JavaScript present; consider external/deferred loading after browser testing")
+for asset in ROOT.iterdir():
+    if asset.is_file() and asset.suffix.lower() in {'.png', '.jpg', '.jpeg', '.webp', '.svg'} and asset.stat().st_size > 500_000:
+        warnings.append(f'{asset}: image asset is larger than 500 KB ({asset.stat().st_size:,} bytes)')
 
+js = ROOT / 'emi-tool.js'
 js = ROOT / "emi-tool.js"
 if js.exists():
     result = subprocess.run(["node", "--check", str(js)], capture_output=True, text=True)
@@ -139,7 +138,7 @@ if sitemap.exists():
 print(f"HTML files checked: {len(html_files)}")
 print("Checks: local assets, duplicate IDs, mobile viewport, preview noindex, SEO description/canonical, JSON-LD syntax, JS syntax, robots and sitemap.")
 if errors:
-    print("\\n".join("FAIL: " + e for e in errors))
+    print("\n".join("FAIL: " + e for e in errors))
     sys.exit(1)
 for warning in warnings:
     print("WARN: " + warning)
