@@ -79,12 +79,13 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
 }
 </script>
+<link rel="stylesheet" href="./emi-tool.css">
 </head>
 <body>
 <header><div class="wrap"><a href="./">TheMaxTool</a><span style="float:right"><a href="./#tools">All Tools</a></span></div></header>
 <main class="wrap">
 <section class="hero"><p style="color:#4f46e5;font-weight:bold">FREE ONLINE TOOL</p><h1>Number to Words (INR)</h1><p class="muted">Convert numbers into Indian rupee words with a simple browser-based workflow.</p></section>
-<section class="panel"><h2>Open Number to Words (INR)</h2><p>Use the interactive Number to Words (INR) on TheMaxTool. The tool opens in the main workspace and is designed for mobile and desktop browsers.</p><a class="primary" href="./?tool=wordsnum#tools">Open Number to Words (INR) →</a><p class="muted">If it does not open automatically, find Number to Words (INR) in the tool list on the homepage.</p></section>
+<section class="panel emi-tool"><h2>Number to Words (INR)</h2><p class="emi-intro">Use this tool directly in your browser.</p><div class="emi-layout"><form class="emi-inputs" id="wordsnumForm"><label class="emi-field">Amount in rupees<input id="wordsAmount" type="number" step="any" placeholder="e.g. 12345.67" required></label><div class="emi-actions"><button class="emi-calculate">Convert to Words</button><button class="emi-reset" type="reset">Reset</button></div></form><div class="emi-results"><h3>Result</h3><div id="wordsResult" hidden><span class="emi-result-label">Amount in words</span><p id="wordsOutput" class="result"></p><button type="button" id="wordsCopy">Copy words</button></div></div></div></section>
 <article>
 <h2>About Number to Words (INR)</h2>
 <p>Number to Words (INR) converts a numeric amount into words using the Indian numbering style. It is useful when drafting receipts, payment notes, quotations and invoice descriptions where a written amount helps a person check the figure. Indian amounts are commonly grouped as ones, thousands, lakhs and crores. The generated wording is a convenience only: it does not create an invoice, confirm that money was paid or validate a transaction. Always compare the words with the original number before using them in a business or financial record.</p>
@@ -115,4 +116,5 @@
 </main>
 <footer><div class="wrap">© <span id="year"></span> TheMaxTool | <a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a> | <a href="./contact.html">Contact</a></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="./pdf-tools-guide.html">PDF Tools</a><a href="./image-resize-and-format-guide.html">Image Tools</a><a href="./gst-calculator-guide.html">Finance Tools</a><a href="./json-base64-url-guide.html">Developer Tools</a></nav></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script src="./emi-tool.js" defer></script>
 </body></html>
