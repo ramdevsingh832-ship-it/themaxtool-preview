@@ -233,17 +233,7 @@ function fileinput(l,id,m=false,a='.pdf'){return `<label class="field full" data
     const multi=id==='pdfmerge'||id==='imgtopdf',acc=id==='imgtopdf'?'.jpg,.jpeg,.png, image/jpeg,image/png':'.pdf';
     const opt=id==='pdfsplit'?fld('Pages (e.g. 1,3-5)','pages','text','1'):id==='pdfrotate'?sel('Rotate Angle','deg',['90','180','270']):'';
     $('toolbody').innerHTML=`<div class="split-work"><div class="work-box"><div class="box-label">1. Select File(s)</div><div class="fields">${fileinput(multi?'Choose Multiple Files':'Choose File','file',multi,acc)}${opt}</div><div id="fileList" class="muted" style="font-size:12px;margin-top:6px">No file chosen yet.</div><div class="tool-actions"><button class="primary" id="runPdfBtn">Process &amp; Download</button></div></div><div class="work-box"><div class="box-label">2. Status</div><div class="result" id="out">Upload your file(s) and click Process &amp; Download.</div></div></div>`;
-    $('file').onchange=e=>{
-      selectedFiles=[...e.target.files];
-      const list=$('fileList');list.replaceChildren();
-      if(!selectedFiles.length){list.textContent='No file chosen.';return}
-      selectedFiles.forEach((file,i)=>{
-        const row=document.createElement('div');
-        row.textContent=`${i+1}. ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
-        list.appendChild(row);
-      });
-    };
-    $('runPdfBtn').onclick=()=>runPdf(id);
+    $('file').onchange=async e=>{selectedFiles=[...e.target.files];const list=$('fileList');if(!selectedFiles.length){list.textContent='No file chosen.';return}if(id!=='imgtopdf'){await ensurePdfLibs();await inspectPdfFiles(selectedFiles,list);}else{list.textContent=selectedFiles.map((f,i)=>(i+1)+'. '+f.name+' ('+(f.size/1024).toFixed(1)+' KB)').join(' • ');}};    $('runPdfBtn').onclick=()=>runPdf(id);
   }
   else{
     const T={
@@ -403,64 +393,15 @@ async function imgLive(id){
   }
   $('dlImgBtn').classList.remove('hidden');
 }async function runPdf(id){
-  const out=$('out');
-  if(!selectedFiles.length){out.textContent='Please choose file(s) first.';return}
-  out.textContent='⏳ Processing in your browser...';
-  try{
-    await ensurePdfLibs();
-    const {PDFDocument,degrees}=PDFLib;
-    if(id==='pdfmerge'){
-      const merged=await PDFDocument.create();
-      for(const f of selectedFiles){
-        const src=await PDFDocument.load(await f.arrayBuffer());
-        const pages=await merged.copyPages(src,src.getPageIndices());
-        pages.forEach(p=>merged.addPage(p));
-      }
-      dl(new Blob([await merged.save()],{type:'application/pdf'}),'merged-themaxtool.pdf');
-      out.textContent='✓ PDFs merged successfully!';
-    }else if(id==='pdfsplit'){
-      const src=await PDFDocument.load(await selectedFiles[0].arrayBuffer());
-      const outDoc=await PDFDocument.create(),total=src.getPageCount(),idx=[],seen=new Set(),raw=($('pages').value||'').trim();
-      if(!raw){out.textContent='Enter page numbers, for example 1,3-5.';return}
-      const parts=raw.split(',').map(x=>x.trim());
-      for(const part of parts){
-        const match=part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);
-        if(!match){out.textContent='Invalid page range: '+part+'. Use a format like 1,3-5.';return}
-        const start=Number(match[1]),end=match[2]?Number(match[2]):start;
-        if(start<1||end<start||end>total){out.textContent=`Page range ${part} is outside this PDF (1–${total}).`;return}
-        for(let page=start;page<=end;page++){if(seen.has(page)){out.textContent='Duplicate page number: '+page+'. Remove duplicates.';return}seen.add(page);idx.push(page-1)}
-      }
-      if(!idx.length){out.textContent='Enter valid page numbers.';return}
-      const pages=await outDoc.copyPages(src,idx);
-      pages.forEach(p=>outDoc.addPage(p));
-      dl(new Blob([await outDoc.save()],{type:'application/pdf'}),'split-themaxtool.pdf');
-      out.textContent='✓ Extracted '+idx.length+' page(s)!';
-    }else if(id==='pdfrotate'){
-      const doc=await PDFDocument.load(await selectedFiles[0].arrayBuffer());
-      const deg=Number($('deg').value)||90;
-      doc.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+deg)%360)));
-      dl(new Blob([await doc.save()],{type:'application/pdf'}),'rotated-themaxtool.pdf');
-      out.textContent='✓ Rotated all pages by '+deg+'°!';
-    }else if(id==='pdftojpg'){
-      const pdf=await pdfjsLib.getDocument({data:await selectedFiles[0].arrayBuffer()}).promise;
-      const page=await pdf.getPage(1),vp=page.getViewport({scale:2});
-      const c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;
-      await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;
-      c.toBlob(b=>{dl(b,'page1-themaxtool.jpg');out.textContent='✓ Page 1 converted to JPG!'},'image/jpeg',.92);
-    }else if(id==='imgtopdf'){
-      const doc=await PDFDocument.create();
-      for(const f of selectedFiles){
-        const bytes=await f.arrayBuffer();
-        const img=f.type==='image/png'?await doc.embedPng(bytes):await doc.embedJpg(bytes);
-        const p=doc.addPage([img.width,img.height]);
-        p.drawImage(img,{x:0,y:0,width:img.width,height:img.height});
-      }
-      dl(new Blob([await doc.save()],{type:'application/pdf'}),'images-themaxtool.pdf');
-      out.textContent='✓ Created PDF from '+selectedFiles.length+' image(s)!';
-    }
-  }catch(e){out.textContent='Error: '+e.message}
+ const out=$('out');if(!selectedFiles.length){out.textContent='Please choose file(s) first.';return}out.textContent='⏳ Processing in your browser...';
+ try{await ensurePdfLibs();const PDFDocument=PDFLib.PDFDocument,degrees=PDFLib.degrees;
+ if(id==='pdfmerge'){const merged=await PDFDocument.create();let added=0;for(const f of selectedFiles){try{const src=await loadPdfForEditing(f),pages=await merged.copyPages(src,src.getPageIndices());pages.forEach(p=>merged.addPage(p));added++;}catch(err){out.textContent='Skipped file: '+f.name+' — '+err.message;}}if(!added)throw new Error('No PDF files could be merged.');dl(new Blob([await merged.save()],{type:'application/pdf'}),'merged-themaxtool.pdf');out.textContent='✓ '+added+' PDF file(s) merged. Encrypted files were added as page images when approved.';
+ }else if(id==='pdfsplit'){const src=await loadPdfForEditing(selectedFiles[0]),outDoc=await PDFDocument.create(),total=src.getPageCount(),idx=[],seen=new Set(),raw=($('pages').value||'').trim();if(!raw)throw new Error('Enter page numbers, for example 1,3-5.');for(const part of raw.split(',').map(x=>x.trim())){const m=part.match(/^(\d+)(?:\s*-\s*(\d+))?$/);if(!m)throw new Error('Invalid page range: '+part);const a=Number(m[1]),z=m[2]?Number(m[2]):a;if(a<1||z<a||z>total)throw new Error('Page range is outside this PDF (1–'+total+').');for(let p=a;p<=z;p++){if(seen.has(p))throw new Error('Duplicate page number: '+p);seen.add(p);idx.push(p-1);}}const pages=await outDoc.copyPages(src,idx);pages.forEach(p=>outDoc.addPage(p));dl(new Blob([await outDoc.save()],{type:'application/pdf'}),'split-themaxtool.pdf');out.textContent='✓ '+idx.length+' page(s) extracted.';
+ }else if(id==='pdfrotate'){const doc=await loadPdfForEditing(selectedFiles[0]),deg=Number($('deg').value)||90;doc.getPages().forEach(p=>p.setRotation(degrees((p.getRotation().angle+deg)%360)));dl(new Blob([await doc.save()],{type:'application/pdf'}),'rotated-themaxtool.pdf');out.textContent='✓ All pages rotated by '+deg+'°!';
+ }else if(id==='pdftojpg'){const pdf=await pdfjsLib.getDocument({data:await selectedFiles[0].arrayBuffer()}).promise,page=await pdf.getPage(1),vp=page.getViewport({scale:2}),c=document.createElement('canvas');c.width=vp.width;c.height=vp.height;await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;c.toBlob(b=>{if(b)dl(b,'page1-themaxtool.jpg');out.textContent='✓ Page 1 converted to JPG.'},'image/jpeg',.92);
+ }else if(id==='imgtopdf'){const doc=await PDFDocument.create();for(const f of selectedFiles){const bytes=await f.arrayBuffer(),img=f.type==='image/png'?await doc.embedPng(bytes):await doc.embedJpg(bytes),p=doc.addPage([img.width,img.height]);p.drawImage(img,{x:0,y:0,width:img.width,height:img.height});}dl(new Blob([await doc.save()],{type:'application/pdf'}),'images-themaxtool.pdf');out.textContent='✓ Created PDF from '+selectedFiles.length+' image(s)!';}
+ }catch(e){out.textContent=e?.message||'The file could not be processed.';}
 }
-
 function textLive(id){
   const out=$('out'),qr=$('qrBox');qr.innerHTML='';
   if(id==='whatsapp'){
@@ -493,6 +434,22 @@ function textLive(id){
   }
 }
 
+async function loadPdfForEditing(file){
+  if(file.size>100*1024*1024)throw new Error(currentLang==='hi'?'यह PDF बहुत बड़ी है (100 MB से अधिक)। छोटी फ़ाइल इस्तेमाल करें।':'This PDF is very large (over 100 MB). Please use a smaller file.');
+  const bytes=await file.arrayBuffer();
+  try{return await PDFLib.PDFDocument.load(bytes.slice(0));}catch(err){
+    if(!/encrypt|password/i.test(String(err?.message||'')))throw new Error(currentLang==='hi'?'PDF खुल नहीं सकी। फ़ाइल खराब या असमर्थित हो सकती है।':'This PDF could not be opened. It may be damaged or unsupported.');
+    const ok=confirm(currentLang==='hi'?'यह PDF पासवर्ड से सुरक्षित है। इमेज में बदलने पर टेक्स्ट selectable नहीं रहेगा और फ़ाइल बड़ी हो सकती है। केवल वही फ़ाइल कॉपी करें जिसकी अनुमति है। आगे बढ़ें?':'This PDF is password-protected. Converting pages to images means text will no longer be selectable and the file may become larger. Only copy files you are authorised to use. Continue?');
+    if(!ok)throw new Error(currentLang==='hi'?'पासवर्ड-सुरक्षित PDF छोड़ दी गई।':'Password-protected PDF was skipped.');
+    let pdf=null,password='';
+    for(let attempt=0;attempt<3&&!pdf;attempt++){try{pdf=await pdfjsLib.getDocument({data:bytes.slice(0),...(password?{password}:{})}).promise;}catch(e){if(e?.name!=='PasswordException'&&!/password/i.test(String(e?.message||'')))throw new Error(currentLang==='hi'?'PDF पढ़ी नहीं जा सकी।':'The PDF could not be read.');password=prompt(currentLang==='hi'?'PDF पासवर्ड दर्ज करें:':'Enter the PDF password:');if(password===null)throw new Error(currentLang==='hi'?'पासवर्ड दर्ज नहीं किया गया।':'Password was not entered.');}}
+    if(!pdf)throw new Error(currentLang==='hi'?'पासवर्ड गलत है या PDF नहीं खुली।':'The password was incorrect or the PDF could not be opened.');
+    const imageDoc=await PDFLib.PDFDocument.create();
+    for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){const page=await pdf.getPage(pageNo),vp=page.getViewport({scale:1}),scale=Math.min(1.5,2400/Math.max(vp.width,vp.height)),view=page.getViewport({scale}),canvas=document.createElement('canvas');canvas.width=Math.ceil(view.width);canvas.height=Math.ceil(view.height);await page.render({canvasContext:canvas.getContext('2d'),viewport:view}).promise;const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.84));if(!blob)throw new Error('A PDF page could not be rendered.');const img=await imageDoc.embedJpg(await blob.arrayBuffer()),p=imageDoc.addPage([img.width,img.height]);p.drawImage(img,{x:0,y:0,width:img.width,height:img.height});canvas.width=canvas.height=1;}
+    return imageDoc;
+  }
+}
+async function inspectPdfFiles(files,list){list.replaceChildren();for(let i=0;i<files.length;i++){const file=files[i],row=document.createElement('div');row.style.cssText='display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:5px 0;border-bottom:1px solid var(--line)';const label=document.createElement('span');label.textContent=(i+1)+'. '+file.name+' ('+(file.size/1024).toFixed(1)+' KB) — '+(currentLang==='hi'?'जाँच जारी…':'Checking…');const remove=document.createElement('button');remove.type='button';remove.textContent=currentLang==='hi'?'हटाएँ':'Remove';remove.onclick=()=>{selectedFiles.splice(i,1);$('file').value='';inspectPdfFiles(selectedFiles,list)};row.append(label,remove);list.appendChild(row);if(file.size>100*1024*1024){label.textContent=(i+1)+'. '+file.name+' — '+(currentLang==='hi'?'बहुत बड़ी फ़ाइल':'File too large');continue;}try{await PDFLib.PDFDocument.load(await file.arrayBuffer());label.textContent=(i+1)+'. '+file.name+' — '+(currentLang==='hi'?'ठीक':'Ready');}catch(err){label.textContent=(i+1)+'. '+file.name+' — '+(/encrypt|password/i.test(String(err?.message||''))?(currentLang==='hi'?'पासवर्ड-सुरक्षित':'Encrypted — remove or process as images'):(currentLang==='hi'?'खराब/असमर्थित PDF':'Invalid or unsupported PDF'));}}}
 function dl(blob,name){
   const u=URL.createObjectURL(blob),a=document.createElement('a');
   a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),3000);
