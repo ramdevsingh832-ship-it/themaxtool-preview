@@ -190,8 +190,8 @@ header{padding:12px 14px}.logo{font-size:19px}header>div{width:100%;justify-cont
   <div style="font-size:44px;margin-bottom:10px">📄</div>
   <h1 style="margin:0 0 8px;font-size:26px">Free Online PDF Editor</h1>
   <p style="color:var(--muted);margin:0 auto;max-width:460px">Select detected PDF text to cover it with a white box and place replacement text, add new text, insert a signature image, highlight or add a whiteout shape. Processing runs in your browser.</p>
-  <label for="pdfUpload" style="display:block;font-weight:700;margin:18px auto 8px">Choose a PDF from your device</label>
-  <input type="file" id="pdfUpload" accept="application/pdf,.pdf" aria-label="Choose PDF file" style="display:block;width:min(100%,460px);min-height:48px;margin:0 auto;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit">
+  <input type="file" id="pdfUpload" accept="application/pdf,.pdf" class="hidden">
+  <button class="upload-btn" type="button" onclick="document.getElementById('pdfUpload').click()">Choose PDF File</button>
   <p id="pdfUploadStatus" role="status" aria-live="polite" style="margin:12px auto 0;max-width:460px;color:var(--muted);font-size:13px"></p>
   <div style="margin-top:16px;font-size:12px;color:var(--muted)">🔒 Private &amp; Secure • Files never leave your device</div>
 </div>
@@ -308,64 +308,39 @@ document.getElementById('signInput').onchange = e => {
   e.target.value = '';
 };
 
-// Load PDF and keep the editor visible even if text detection fails.
-pdfUpload.addEventListener('change', async e => {
+// Keep the proven Live-site upload flow: button opens the native picker, onchange loads the PDF.
+pdfUpload.onchange = async e => {
   const file = e.target.files && e.target.files[0];
-  if (!file) { uploadStatus.textContent = 'No file selected. Please choose a PDF.'; return; }
+  if (!file) return;
   uploadStatus.textContent = 'Opening ' + file.name + '…';
-  if (file.size > 100 * 1024 * 1024) { uploadStatus.textContent = 'This PDF is very large (over 100 MB). Please choose a smaller file.'; pdfUpload.value = ''; return; }
   try {
     await ensurePdfEditorLibraries();
     if (!window.pdfjsLib || !window.PDFLib) throw new Error('PDF libraries could not load. Check your internet connection and reload this page.');
-    const bytes = await file.arrayBuffer();
-    const signature = new TextDecoder().decode(bytes.slice(0, 5));
-    if (signature !== '%PDF-') throw new Error('This file does not contain a valid PDF header.');
-    const task = pdfjsLib.getDocument({ data: bytes.slice(0), isEvalSupported: false });
-    task.onPassword = (updatePassword, reason) => {
-      const entered = prompt(reason === pdfjsLib.PasswordResponses.INCORRECT_PASSWORD ? 'Incorrect password. Enter the PDF password again:' : 'This PDF is password-protected. Enter its password:');
-      if (entered === null) { task.destroy(); uploadStatus.textContent = 'Password entry cancelled.'; return; }
-      updatePassword(entered);
-    };
-    pdfJsDoc = await task.promise;
-    rawPdfBytes = bytes.slice(0);
-    totalPages = pdfJsDoc.numPages; currentPage = 1; items = [];
-    document.getElementById('toolbar').classList.remove('hidden');
-    document.getElementById('editorStage').classList.remove('hidden');
-    uploadStatus.textContent = 'PDF opened. Rendering page 1…';
-    try {
-      const page = await pdfJsDoc.getPage(1);
-      const base = page.getViewport({ scale: 1 });
-      const avail = Math.max(280, window.innerWidth - 32);
-      scale = Math.min(1.4, avail / base.width);
-      const viewport = page.getViewport({ scale });
-      canvas.width = Math.ceil(viewport.width);
-      canvas.height = Math.ceil(viewport.height);
-      pageDims[currentPage] = { w: viewport.width, h: viewport.height };
-      stage.style.width = viewport.width + 'px';
-      stage.style.height = viewport.height + 'px';
-      document.getElementById('pageIndicator').textContent = 'Page 1 / ' + totalPages;
-      await page.render({ canvasContext: ctx, viewport }).promise;
-      try { await extractClickableText(page, viewport); } catch (textErr) {
-        console.warn('PDF text detection skipped:', textErr);
-        uploadStatus.textContent = 'PDF opened. Text detection is unavailable for this file; you can still add text, signatures and shapes.';
-      }
-      renderOverlay();
-      document.getElementById('uploadBox').classList.add('hidden');
-      if (!uploadStatus.textContent.startsWith('PDF opened. Text detection')) uploadStatus.textContent = '';
-    } catch (renderErr) {
-      console.error('PDF page render failed:', renderErr);
-      uploadStatus.textContent = 'PDF opened, but page preview failed: ' + (renderErr.message || 'unsupported page content');
-      document.getElementById('uploadBox').classList.remove('hidden');
-    }
+    rawPdfBytes = await file.arrayBuffer();
+    if (new TextDecoder().decode(rawPdfBytes.slice(0, 5)) !== '%PDF-') throw new Error('This file does not contain a valid PDF.');
+    pdfJsDoc = await pdfjsLib.getDocument({ data: rawPdfBytes.slice(0), isEvalSupported: false }).promise;
   } catch (err) {
     console.error('PDF Editor load failed:', err);
-    document.getElementById('toolbar').classList.add('hidden');
-    document.getElementById('editorStage').classList.add('hidden');
-    document.getElementById('uploadBox').classList.remove('hidden');
-    uploadStatus.textContent = 'Could not open this PDF: ' + (err.message || 'The file may be damaged, unsupported or password-protected.');
+    uploadStatus.textContent = 'Could not open this PDF: ' + (err.message || 'The file may be password protected or damaged.');
     pdfUpload.value = '';
+    return;
   }
-});
+  totalPages = pdfJsDoc.numPages;
+  currentPage = 1;
+  items = [];
+  document.getElementById('uploadBox').classList.add('hidden');
+  document.getElementById('toolbar').classList.remove('hidden');
+  document.getElementById('editorStage').classList.remove('hidden');
+  try {
+    await renderPage();
+    uploadStatus.textContent = '';
+  } catch (err) {
+    console.error('PDF page render failed:', err);
+    uploadStatus.textContent = 'PDF opened, but page preview failed: ' + (err.message || 'unsupported page content');
+    document.getElementById('uploadBox').classList.remove('hidden');
+  }
+};
+
 async function renderPage() {
   const page = await pdfJsDoc.getPage(currentPage);
   const base = page.getViewport({ scale: 1 });
