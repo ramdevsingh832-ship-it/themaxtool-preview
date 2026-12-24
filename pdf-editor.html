@@ -190,9 +190,8 @@ header{padding:12px 14px}.logo{font-size:19px}header>div{width:100%;justify-cont
   <div style="font-size:44px;margin-bottom:10px">📄</div>
   <h1 style="margin:0 0 8px;font-size:26px">Free Online PDF Editor</h1>
   <p style="color:var(--muted);margin:0 auto;max-width:460px">Select detected PDF text to cover it with a white box and place replacement text, add new text, insert a signature image, highlight or add a whiteout shape. Processing runs in your browser.</p>
-  <label class="upload-btn" for="pdfUpload">Choose PDF File
-    <input type="file" id="pdfUpload" accept=".pdf,application/pdf" aria-label="Choose PDF file" style="position:absolute;width:1px;height:1px;opacity:0.01;overflow:hidden">
-  </label>
+  <label for="pdfUpload" style="display:block;font-weight:700;margin:18px auto 8px">Choose a PDF from your device</label>
+  <input type="file" id="pdfUpload" accept="application/pdf,.pdf" aria-label="Choose PDF file" style="display:block;width:min(100%,460px);min-height:48px;margin:0 auto;padding:10px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);font:inherit">
   <p id="pdfUploadStatus" role="status" aria-live="polite" style="margin:12px auto 0;max-width:460px;color:var(--muted);font-size:13px"></p>
   <div style="margin-top:16px;font-size:12px;color:var(--muted)">🔒 Private &amp; Secure • Files never leave your device</div>
 </div>
@@ -287,13 +286,15 @@ document.getElementById('signInput').onchange = e => {
 // Load PDF with visible status and password handling.
 pdfUpload.addEventListener('change', async e => {
   const file = e.target.files && e.target.files[0];
-  if (!file) return;
+  if (!file) { uploadStatus.textContent = 'No file selected. Please choose a PDF.'; return; }
   uploadStatus.textContent = 'Checking ' + file.name + '…';
   if (file.size > 100 * 1024 * 1024) { uploadStatus.textContent = 'This PDF is very large (over 100 MB). Please choose a smaller file.'; pdfUpload.value = ''; return; }
   if (!/^application\/pdf$/i.test(file.type) && !/\.pdf$/i.test(file.name)) { uploadStatus.textContent = 'Please choose a valid PDF file.'; pdfUpload.value = ''; return; }
   try {
     if (!window.pdfjsLib || !window.PDFLib) throw new Error('A PDF library did not load. Check your internet connection, then reload this page.');
     const bytes = await file.arrayBuffer();
+    const signature = new TextDecoder().decode(bytes.slice(0, 5));
+    if (signature !== '%PDF-') throw new Error('The selected file is not a readable PDF. Please choose the original PDF file.');
     const openPdf = () => new Promise((resolve, reject) => {
       const task = pdfjsLib.getDocument({ data: bytes.slice(0), isEvalSupported: false });
       task.onPassword = (updatePassword, reason) => {
