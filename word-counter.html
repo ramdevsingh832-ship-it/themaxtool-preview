@@ -30,12 +30,13 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
 }
 </script>
+<link rel="stylesheet" href="./emi-tool.css">
 </head>
 <body>
 <header><div class="wrap"><a href="./">TheMaxTool</a><span style="float:right"><a href="./#tools">All Tools</a></span></div></header>
 <main class="wrap">
 <section class="hero"><p style="color:#4f46e5;font-weight:bold">FREE ONLINE TOOL</p><h1>Word Counter</h1><p class="muted">Count words and characters with a simple browser-based workflow.</p></section>
-<section class="panel"><h2>Open Word Counter</h2><p>Use the interactive Word Counter on TheMaxTool. The tool opens in the main workspace and is designed for mobile and desktop browsers.</p><a class="primary" href="./?tool=words#tools">Open Word Counter →</a><p class="muted">If it does not open automatically, find Word Counter in the tool list on the homepage.</p></section>
+<section class="panel emi-tool"><h2>Word Counter</h2><p class="emi-intro">Runs locally in your browser; your input is not uploaded by this calculator.</p><div class="emi-layout"><form class="emi-inputs" id="wordForm"><label class="emi-field">Paste or type your text<textarea id="wordInput" rows="9" placeholder="Start typing or paste text here"></textarea></label></form><div class="emi-results"><h3>Result</h3><div class="emi-stat-list"><div class="emi-stat"><span>Words</span><strong id="wordCount">0</strong></div><div class="emi-stat"><span>Characters</span><strong id="charCount">0</strong></div><div class="emi-stat"><span>Characters (no spaces)</span><strong id="charNoSpace">0</strong></div><div class="emi-stat"><span>Sentences</span><strong id="sentenceCount">0</strong></div><div class="emi-stat"><span>Paragraphs</span><strong id="paragraphCount">0</strong></div></div></div></div></section>
 <article>
 <h2>About Word Counter</h2>
 <p>A word counter helps you check the length of a piece of writing before you submit, publish or share it. It can be useful for school and college assignments, job applications, website articles, social media captions, product descriptions and business proposals. TheMaxTool Word Counter is designed to show text length information in a simple browser-based workspace.</p>
@@ -66,4 +67,5 @@
 </main>
 <footer><div class="wrap">© <span id="year"></span> TheMaxTool | <a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a> | <a href="./contact.html">Contact</a></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="./pdf-tools-guide.html">PDF Tools</a><a href="./image-resize-and-format-guide.html">Image Tools</a><a href="./gst-calculator-guide.html">Finance Tools</a><a href="./json-base64-url-guide.html">Developer Tools</a></nav></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script src="./emi-tool.js" defer></script>
 </body></html>
