@@ -75,11 +75,48 @@
   ]
 }
 </script>
+<link rel="stylesheet" href="./emi-tool.css">
 </head>
 <body><header><div class="wrap"><a href="./">TheMaxTool</a><span style="float:right"><a href="./#tools">All Tools</a></span></div></header>
 <style>.breadcrumbs{font-size:13px;color:#667085;margin:14px 0 4px}.breadcrumbs a{color:#4f46e5}.seo-extra{padding:22px 0}.seo-extra h2{margin:24px 0 8px}.seo-extra p,.seo-extra li{line-height:1.7}.seo-extra ol{padding-left:22px}</style>
 <main class="wrap"><section class="hero"><p style="color:#4f46e5;font-weight:bold">FREE ONLINE FINANCE TOOL</p><h1>RD Calculator</h1><p class="muted">Estimate recurring deposit maturity from monthly instalment, annual interest rate and tenure.</p></section>
-<section class="panel"><h2>Use RD Calculator</h2><p>Open the interactive calculator on TheMaxTool. It is designed for mobile and desktop browsers.</p><a class="primary" href="./?tool=rd#tools">Open RD Calculator →</a><p class="muted" style="font-size:13px">If the calculator does not open automatically, find it in the Finance or Student section on the homepage.</p></section>
+<section class="panel emi-tool" aria-labelledby="rdToolTitle">
+<h2>Calculate your recurring deposit maturity</h2>
+<p class="emi-intro">Estimate the maturity value of a monthly recurring deposit using the quarterly-compounding approximation explained below.</p>
+<div class="emi-layout">
+<form class="emi-inputs" id="rdForm" novalidate>
+<label class="emi-field" for="rdInstallment">Monthly instalment (₹)
+<input id="rdInstallment" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="e.g. 2000" required>
+</label>
+<label class="emi-field" for="rdRate">Annual interest rate (%)
+<input id="rdRate" type="number" inputmode="decimal" min="0" max="100" step="0.01" placeholder="e.g. 6.5" required>
+<span class="emi-hint">Enter a rate from 0% to 100%.</span>
+</label>
+<label class="emi-field" for="rdMonths">Tenure (months)
+<input id="rdMonths" type="number" inputmode="numeric" min="1" max="600" step="1" placeholder="e.g. 24" required>
+<span class="emi-hint">Enter a whole number from 1 to 600 months.</span>
+</label>
+<div class="emi-actions">
+<button class="emi-calculate" type="submit">Calculate RD</button>
+<button class="emi-reset" id="rdReset" type="button">Reset</button>
+</div>
+<p class="emi-error" id="rdError" role="alert" aria-live="polite" hidden></p>
+</form>
+<div class="emi-results" aria-live="polite">
+<h3>Your estimate</h3>
+<p class="emi-placeholder" id="rdPlaceholder">Enter the monthly instalment, annual rate and tenure to see the estimate.</p>
+<div id="rdOutput" hidden>
+<div class="emi-result-main"><span class="emi-result-label">Estimated maturity value</span><strong class="emi-result-value" id="rdMaturity">—</strong></div>
+<div class="emi-stat-list">
+<div class="emi-stat"><span>Total deposits</span><strong id="rdDeposits">—</strong></div>
+<div class="emi-stat"><span>Estimated interest</span><strong id="rdInterest">—</strong></div>
+<div class="emi-stat"><span>Number of instalments</span><strong id="rdCount">—</strong></div>
+</div>
+</div>
+<p class="emi-disclaimer">Approximation based on quarterly compounding and regular monthly instalments. Actual bank maturity values may differ due to due dates, rounding, product rules, taxes or penalties.</p>
+</div>
+</div>
+</section>
 <article>
 <h2>What is a recurring deposit (RD)?</h2>
 <p>A recurring deposit is a savings product in which a customer deposits a fixed amount at regular intervals, commonly every month, for a chosen tenure. Each instalment remains invested for a different length of time, so an RD does not work exactly like a lump-sum fixed deposit. This RD calculator estimates the maturity value from the monthly instalment, annual interest rate and number of months. It is useful for comparing savings scenarios, but it is not a live bank rate quote.</p>
@@ -87,7 +124,7 @@
 <p>The tool adds the future value of each monthly instalment using the expression M = Σ [I × (1 + R/400)<sup>(k − j + 1)/3</sup>] for j from 1 to k. I is the monthly instalment, R is the annual interest rate expressed as a percentage, and k is the number of monthly instalments. The entered annual percentage is divided by 400 to form a quarterly rate. Each instalment is compounded for the remaining fraction of quarters represented by the exponent. The calculator assumes regular monthly instalments and a constant rate throughout the term; it does not model actual calendar dates or each bank's due-date convention. Total deposits are I × k, and the displayed interest is the estimated maturity value minus total deposits (with the displayed estimate not going below zero).</p>
 <p>This is the precise simplified method implemented in the online tool. Bank products may use different due-date conventions, completed-quarter rules, rounding or broken-period calculations. Bank of Baroda publishes an RD maturity formula and explains quarterly compounding in its <a href="https://bankofbaroda.bank.in/calculators/recurring-deposit-calculator" target="_blank" rel="noopener">official recurring deposit calculator</a>.</p>
 <h2>How to use the RD calculator</h2>
-<ol><li>Open the interactive calculator using the button above.</li><li>Enter the monthly instalment you intend to save.</li><li>Enter the annual interest rate quoted by the bank.</li><li>Enter the tenure in months.</li><li>Review the estimated maturity value, total deposits and interest.</li><li>Compare the result with the bank's official RD calculator and account terms.</li></ol>
+<ol><li>Enter your monthly instalment in the calculator above.</li><li>Enter the monthly instalment you intend to save.</li><li>Enter the annual interest rate quoted by the bank.</li><li>Enter the tenure in months.</li><li>Review the estimated maturity value, total deposits and interest.</li><li>Compare the result with the bank's official RD calculator and account terms.</li></ol>
 <h2>What the calculator displays</h2><p>The results are Maturity Value, Total Deposit and Interest. Total Deposit is the monthly instalment multiplied by the number of months. Interest is the estimated maturity value minus total deposits; the displayed interest figure is not shown below zero. The tool does not provide a month-by-month schedule or calculate missed-instalment charges, tax, TDS or premature-closure proceeds.</p>
 <h2>Who may find an RD useful?</h2>
 <p>People who prefer saving a fixed amount each month may use an RD to build a planned savings habit. A student may save for fees, a household may set aside money for an upcoming expense, and a salaried person may plan a regular monthly contribution. Whether an RD is suitable depends on the rate, access needs, deposit discipline and alternatives available to the saver.</p>
@@ -105,4 +142,5 @@
 
 <section class="related-guide" style="margin:24px auto;padding:18px;background:#f1f5f9;border-radius:14px"><h2>Related guide</h2><p>Learn more with our <a href="./emi-calculator-guide.html">EMI and deposit planning guide</a>.</p></section>
 </main>
-<footer><div class="wrap">© <span id="year"></span> TheMaxTool | <a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a> | <a href="./disclaimer.html">Disclaimer</a> | <a href="./contact.html">Contact</a></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="./pdf-tools-guide.html">PDF Tools</a><a href="./image-resize-and-format-guide.html">Image Tools</a><a href="./gst-calculator-guide.html">Finance Tools</a><a href="./json-base64-url-guide.html">Developer Tools</a></nav></footer><script>document.getElementById('year').textContent=new Date().getFullYear()</script></body></html>
+<footer><div class="wrap">© <span id="year"></span> TheMaxTool | <a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a> | <a href="./disclaimer.html">Disclaimer</a> | <a href="./contact.html">Contact</a></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="./pdf-tools-guide.html">PDF Tools</a><a href="./image-resize-and-format-guide.html">Image Tools</a><a href="./gst-calculator-guide.html">Finance Tools</a><a href="./json-base64-url-guide.html">Developer Tools</a></nav></footer><script>document.getElementById('year').textContent=new Date().getFullYear()</script><script src="./emi-tool.js" defer></script>
+</body></html>
