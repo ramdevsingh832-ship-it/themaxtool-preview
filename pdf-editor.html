@@ -347,14 +347,22 @@ async function renderPage() {
   const avail = Math.max(280, window.innerWidth - 32);
   scale = Math.min(1.4, avail / base.width);
   const viewport = page.getViewport({ scale });
-  canvas.width = viewport.width;
-  canvas.height = viewport.height;
+  // Render at the device pixel density so PDFs stay sharp on high-DPI phones.
+  const outputScale = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.ceil(viewport.width * outputScale);
+  canvas.height = Math.ceil(viewport.height * outputScale);
+  canvas.style.width = viewport.width + 'px';
+  canvas.style.height = viewport.height + 'px';
   pageDims[currentPage] = { w: viewport.width, h: viewport.height };
   stage.style.width = viewport.width + 'px';
   stage.style.height = viewport.height + 'px';
   document.getElementById('pageIndicator').textContent = `Page ${currentPage} / ${totalPages}`;
 
-  await page.render({ canvasContext: ctx, viewport }).promise;
+  await page.render({
+    canvasContext: ctx,
+    viewport,
+    transform: outputScale === 1 ? null : [outputScale, 0, 0, outputScale, 0, 0]
+  }).promise;
   await extractClickableText(page, viewport);
   renderOverlay();
 }
