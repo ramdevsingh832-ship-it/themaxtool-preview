@@ -25,6 +25,14 @@
     },
     {
       "@type": "Question",
+      "name": "How does it estimate additional classes?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "If current attendance is below your target, it estimates the whole number of consecutive classes you must attend to reach it. If you are already at or above the target, it estimates how many future classes you may miss while staying at or above it. It assumes future sessions are counted normally."
+      }
+    },
+    {
+      "@type": "Question",
       "name": "2. Can it tell me how many classes I need to attend?",
       "acceptedAnswer": {
         "@type": "Answer",
@@ -79,8 +87,10 @@
 <ol><li>Enter the total number of classes held so far.</li><li>Enter the number of classes you attended.</li><li>Set the required attendance percentage, such as the target stated by your institution.</li><li>Review the calculated percentage and any additional classes estimate shown.</li><li>Compare the result with your official attendance portal or department record.</li></ol>
 <h2>Formula and example</h2>
 <p>Attendance percentage = (Classes attended ÷ Classes held) × 100. For example, if 72 classes were held and you attended 60, the calculation is (60 ÷ 72) × 100 = 83.33%. This formula describes the arithmetic only. It does not determine whether a particular institution counts practical sessions, approved leave, cancelled classes or subject-wise attendance in the same way.</p>
+<h2>How the target estimate works</h2><p>The calculator first checks that classes held is greater than zero, classes attended is between zero and classes held, and the required target is above 0% and no more than 100%. It then shows current attendance to two decimal places. If your current percentage is below the target, the estimated number of additional classes to attend continuously is the ceiling of (target % × classes held − 100 × classes attended) ÷ (100 − target %). If you have already reached the target, it estimates how many future classes you could miss while remaining at or above it, using the current counts. These are mathematical estimates: they assume each future class is counted normally and do not account for policy exceptions or subject-wise rules.</p><p>A 100% target cannot be reached after any missed class; if current attendance is below 100%, the calculator reports that 100% cannot be reached after any missed class rather than calculating a finite number of classes.</p>
 <h2>Frequently asked questions</h2>
 <h3>1. What is the attendance percentage formula?</h3><p>Divide the classes attended by the total classes held and multiply the result by 100. Use the official totals from your institution.</p>
+<h3>How does it estimate additional classes?</h3><p>If current attendance is below your target, it estimates the whole number of consecutive classes you must attend to reach it. If you are already at or above the target, it estimates how many future classes you may miss while staying at or above it. It assumes future sessions are counted normally.</p>
 <h3>2. Can it tell me how many classes I need to attend?</h3><p>It may estimate additional classes needed to reach a target, depending on the calculator's displayed options. Future classes must actually be held and attended.</p>
 <h3>3. Is 75% attendance compulsory everywhere?</h3><p>No universal rule should be assumed. Requirements depend on the institution, course, examination and applicable policy. Check your official notice.</p>
 <h3>4. Does approved leave count as attendance?</h3><p>That depends on your institution's rules. The simple percentage formula does not decide how leave, medical grounds or cancelled sessions are treated.</p>
