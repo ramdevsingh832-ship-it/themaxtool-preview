@@ -298,3 +298,48 @@
     form.reset();refInput.value=toIso(new Date());errorBox.hidden=true;output.hidden=true;placeholder.hidden=false;
   });
 })();
+
+/* Attendance percentage and target attendance estimator. */
+(() => {
+  'use strict';
+  const form=document.getElementById('attendanceForm');
+  if(!form)return;
+  const heldInput=document.getElementById('attendanceHeld');
+  const attendedInput=document.getElementById('attendanceAttended');
+  const targetInput=document.getElementById('attendanceTarget');
+  const errorBox=document.getElementById('attendanceError');
+  const output=document.getElementById('attendanceOutput');
+  const placeholder=document.getElementById('attendancePlaceholder');
+  function fail(message){errorBox.textContent=message;errorBox.hidden=false;output.hidden=true;placeholder.hidden=true;}
+  form.addEventListener('submit',event=>{
+    event.preventDefault();errorBox.hidden=true;
+    const raw=[heldInput.value.trim(),attendedInput.value.trim(),targetInput.value.trim()];
+    if(raw.some(value=>value==='')){fail('Please fill in all three fields.');return;}
+    const [held,attended,target]=raw.map(Number);
+    if(![held,attended,target].every(Number.isFinite)){fail('Enter valid numeric values.');return;}
+    if(!Number.isInteger(held)||held<1){fail('Total classes held must be a whole number greater than zero.');return;}
+    if(!Number.isInteger(attended)||attended<0||attended>held){fail('Classes attended must be a whole number from zero up to total classes held.');return;}
+    if(target<=0||target>100){fail('Target attendance must be greater than 0% and no more than 100%.');return;}
+    const current=attended/held*100;
+    let guidance;
+    if(current+1e-10<target){
+      if(target===100)guidance='A 100% target cannot be reached after a missed class.';
+      else{
+        const needed=Math.max(0,Math.ceil((target*held-100*attended)/(100-target)-1e-10));
+        guidance='Attend the next '+needed+' classes consecutively to reach the target.';
+      }
+    }else{
+      const mayMiss=Math.max(0,Math.floor((100*attended/target)-held+1e-10));
+      guidance=mayMiss+' future classes could be missed while staying at or above the target.';
+    }
+    document.getElementById('attendancePercent').textContent=current.toFixed(2)+'%';
+    document.getElementById('attendanceShownHeld').textContent=held.toLocaleString('en-IN');
+    document.getElementById('attendanceShownAttended').textContent=attended.toLocaleString('en-IN');
+    document.getElementById('attendanceShownTarget').textContent=target.toFixed(2)+'%';
+    document.getElementById('attendanceGuidance').textContent=guidance;
+    placeholder.hidden=true;output.hidden=false;
+  });
+  document.getElementById('attendanceReset').addEventListener('click',()=>{
+    form.reset();targetInput.value='75';errorBox.hidden=true;output.hidden=true;placeholder.hidden=false;
+  });
+})();
