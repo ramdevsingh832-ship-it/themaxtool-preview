@@ -396,7 +396,7 @@ async function imgLive(id){
 async function renderHomePdfPreview(kind,files,host,onChange){
   const token=String(Date.now())+Math.random();host.dataset.previewToken=token;host.replaceChildren();
   const title=document.createElement('div');title.textContent='LIVE PREVIEW';title.style.cssText='font-weight:800;color:#4f46e5;margin:4px 0 10px';host.appendChild(title);
-  const cards=document.createElement('div');cards.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px';host.appendChild(cards);
+  const cards=document.createElement('div');cards.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px';host.appendChild(cards);let hasPreview=false;
   const drawControls=(card,index)=>{const bar=document.createElement('div');bar.style.cssText='display:flex;gap:4px;flex-wrap:wrap;margin-top:6px';[['↑',()=>{if(index>0){const a=files[index-1];files[index-1]=files[index];files[index]=a;onChange(files)}}],['↓',()=>{if(index<files.length-1){const a=files[index+1];files[index+1]=files[index];files[index]=a;onChange(files)}}],...(kind==='image'?[['↻',()=>{files[index].__rotation=((files[index].__rotation||0)+90)%360;onChange(files)}]]:[]),['Remove',()=>{files.splice(index,1);onChange(files)}]].forEach(([label,fn])=>{const b=document.createElement('button');b.type='button';b.textContent=label;b.style.cssText='padding:5px 8px;border:1px solid #cbd5e1;border-radius:7px;background:white';b.onclick=fn;bar.appendChild(b)});card.appendChild(bar)};
   for(let i=0;i<files.length;i++){
     if(host.dataset.previewToken!==token)return;
@@ -404,13 +404,14 @@ async function renderHomePdfPreview(kind,files,host,onChange){
     const name=document.createElement('div');name.textContent=file.name;name.style.cssText='font-size:12px;overflow-wrap:anywhere;margin-top:5px';card.appendChild(name);
     try{
       if(kind==='image'){
-        const url=URL.createObjectURL(file),im=document.createElement('img');im.src=url;im.alt=file.name;im.style.cssText='width:100%;height:125px;object-fit:contain;background:#f8fafc;transform:rotate('+(file.__rotation||0)+'deg)';im.onload=()=>URL.revokeObjectURL(url);card.insertBefore(im,name);status.textContent='Image '+(i+1);
+        const url=URL.createObjectURL(file),im=document.createElement('img');im.src=url;im.alt=file.name;im.style.cssText='width:100%;height:125px;object-fit:contain;background:#f8fafc;transform:rotate('+(file.__rotation||0)+'deg)';im.onload=()=>URL.revokeObjectURL(url);card.insertBefore(im,name);status.textContent='Image '+(i+1);hasPreview=true;
       }else{
-        await ensurePdfLibs();const doc=await loadPdfForEditing(file),bytes=await doc.save(),pdf=await pdfjsLib.getDocument({data:bytes}).promise,page=await pdf.getPage(1),vp=page.getViewport({scale:0.35}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;card.insertBefore(c,name);c.style.cssText='width:100%;height:125px;object-fit:contain;background:#f8fafc';status.textContent=doc.getPageCount()+' page(s)';
+        await ensurePdfLibs();const doc=await loadPdfForEditing(file),bytes=await doc.save(),pdf=await pdfjsLib.getDocument({data:bytes}).promise,page=await pdf.getPage(1),vp=page.getViewport({scale:0.35}),c=document.createElement('canvas');c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);await page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;card.insertBefore(c,name);c.style.cssText='width:100%;height:125px;object-fit:contain;background:#f8fafc';status.textContent=doc.getPageCount()+' page(s)';hasPreview=true;
       }
     }catch(err){status.textContent='Preview unavailable: '+(err.message||'Could not render file');}
     drawControls(card,i);
   }
+  if(!hasPreview)title.remove();
 }
 async function imageFileForPdf(file){
   const angle=((file.__rotation||0)%360+360)%360;if(!angle)return file;
