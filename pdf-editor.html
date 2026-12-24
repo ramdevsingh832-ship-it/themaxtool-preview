@@ -463,7 +463,7 @@ async function extractClickableText(page, viewport) {
       return;
     }
   };
-  detectLayer.addEventListener('click', selectWordAtPoint);
+  detectLayer.onclick = selectWordAtPoint;
 }
 
 document.getElementById('prevPage').onclick = () => { if (currentPage > 1) { currentPage--; renderPage(); } };
