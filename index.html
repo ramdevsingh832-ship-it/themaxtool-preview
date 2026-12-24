@@ -690,6 +690,7 @@ async function imgLive(id){
     ctx.drawImage(im,0,0,w,h);
   }
 
+  let tp=id==='convert'?$('format').value:(id==='signature'&&$('bg').value==='Transparent'?'image/png':'image/jpeg'),q=id==='compress'?(n('qrange')/100):.95;
   if(id!=='compress'){
     blob=await new Promise(resolve=>c.toBlob(resolve,tp,q));
     if(!blob)throw new Error('The browser could not create the output image.');
