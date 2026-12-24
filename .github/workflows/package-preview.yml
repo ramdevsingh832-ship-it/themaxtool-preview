@@ -17,7 +17,7 @@ jobs:
       - name: Check out preview repository
         uses: actions/checkout@v4
       - name: Create preview ZIP
-        run: zip -r TheMaxTool-Preview.zip . -x ".git/*" ".github/workflows/package-preview.yml"
+        run: git archive --format=zip --output=TheMaxTool-Preview.zip HEAD
       - name: Upload preview ZIP
         uses: actions/upload-artifact@v4
         with:
