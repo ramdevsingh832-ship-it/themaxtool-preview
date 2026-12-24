@@ -373,56 +373,100 @@ async function extractClickableText(page, viewport) {
   detectedBlocks = [];
   const textContent = await page.getTextContent();
 
-  textContent.items.forEach((item, idx) => {
-    if (!item.str || !item.str.trim()) return;
-    const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
-    const fontHeight = Math.hypot(tx[2], tx[3]);
-    const width = item.width * scale;
-    const x = tx[4];
-    const y = tx[5] - fontHeight;
-    const blockId = `p${currentPage}_t${idx}`;
+  // PDF.js often splits one visible line into several text runs. Group only
+  // nearby runs on the same baseline so selecting a word does not erase
+  // neighbouring fragments or leave half of the original line behind.
+  const runs = textContent.items
+    .map((item, idx) => {
+      if (!item.str || !item.str.trim()) return null;
+      const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+      const fontHeight = Math.max(1, Math.hypot(tx[2], tx[3]));
+      const width = Math.max(0, item.width * scale);
+      const x = tx[4];
+      const y = tx[5] - fontHeight;
+      const style = textContent.styles && textContent.styles[item.fontName] ? textContent.styles[item.fontName] : {};
+      return {
+        idx, str: item.str, x, y, right: x + width, width, height: fontHeight,
+        baseline: tx[5], fontName: item.fontName || '',
+        fontFamily: String(style.fontFamily || item.fontName || ''),
+      };
+    })
+    .filter(Boolean)
+    .sort((a, b) => a.baseline - b.baseline || a.x - b.x);
 
-    const pdfTextStyle = textContent.styles && textContent.styles[item.fontName] ? textContent.styles[item.fontName] : {};
-    const sourceFontName = String(pdfTextStyle.fontFamily || item.fontName || '');
-    const fontBold = /bold|black|heavy|demi|semibold/i.test(sourceFontName);
-    const fontItalic = /italic|oblique/i.test(sourceFontName);
-    detectedBlocks.push({ blockId, str: item.str, x, y, w: Math.max(width, 20), h: fontHeight * 1.18, fontFamily: sourceFontName, fontBold, fontItalic });
+  const lines = [];
+  for (const run of runs) {
+    let line = lines.find(candidate =>
+      candidate.fontName === run.fontName &&
+      Math.abs(candidate.baseline - run.baseline) <= Math.max(2.5, Math.min(candidate.height, run.height) * 0.38) &&
+      run.x - candidate.right <= Math.max(7, Math.min(candidate.height, run.height) * 1.05)
+    );
+    if (!line) {
+      line = { runs: [], x: run.x, y: run.y, right: run.right, baseline: run.baseline, height: run.height, fontName: run.fontName, fontFamily: run.fontFamily };
+      lines.push(line);
+    }
+    line.runs.push(run);
+    line.x = Math.min(line.x, run.x);
+    line.y = Math.min(line.y, run.y);
+    line.right = Math.max(line.right, run.right);
+    line.height = Math.max(line.height, run.height);
+    line.baseline = (line.baseline + run.baseline) / 2;
+  }
 
-    // Skip if the user already converted this block into an edited item
+  lines.sort((a, b) => a.y - b.y || a.x - b.x);
+  lines.forEach((line, lineIndex) => {
+    line.runs.sort((a, b) => a.x - b.x);
+    const lineText = line.runs.map((run, i) => {
+      if (i === 0) return run.str;
+      const previous = line.runs[i - 1];
+      const gap = run.x - previous.right;
+      return (gap > line.height * 0.28 ? ' ' : '') + run.str;
+    }).join('');
+    const blockId = `p${currentPage}_line${lineIndex}`;
+    const width = Math.max(line.right - line.x, 20);
+    const fontBold = /bold|black|heavy|demi|semibold/i.test(line.fontFamily);
+    const fontItalic = /italic|oblique/i.test(line.fontFamily);
+    const bounds = {
+      x: line.x - 1.5,
+      y: line.y - 1,
+      w: width + 3,
+      h: Math.max(line.height * 1.5, 16)
+    };
+    detectedBlocks.push({ blockId, str: lineText, ...bounds, fontFamily: line.fontFamily, fontBold, fontItalic });
+
     if (items.some(it => it.sourceBlockId === blockId)) return;
-
     const box = document.createElement('div');
     box.className = 'pdf-detected';
-    box.title = 'Click to edit: ' + item.str;
-    box.style.left = x + 'px';
-    box.style.top = y + 'px';
-    box.style.width = Math.max(width + 4, 22) + 'px';
-    box.style.height = (fontHeight * 1.2) + 'px';
+    box.title = 'Click to edit: ' + lineText;
+    box.style.left = bounds.x + 'px';
+    box.style.top = bounds.y + 'px';
+    box.style.width = Math.max(bounds.w, 22) + 'px';
+    box.style.height = bounds.h + 'px';
 
     box.onclick = ev => {
       ev.stopPropagation();
-      const newId = Date.now() + idx;
+      const newId = Date.now() + lineIndex;
       items.push({
         id: newId,
         sourceBlockId: blockId,
         page: currentPage,
         type: 'text',
         isReplacement: true,
-        origX: x - 2,
-        origY: y - 1,
-        origW: Math.max(width + 14, 34),
-        origH: Math.max(fontHeight * 1.45, 16),
-        x: x - 2,
-        y: y - 1,
-        text: item.str,
-        size: Math.max(10, Math.round(fontHeight)),
-        fontFamily: sourceFontName,
+        origX: bounds.x,
+        origY: bounds.y,
+        origW: bounds.w,
+        origH: bounds.h,
+        x: bounds.x,
+        y: bounds.y,
+        text: lineText,
+        size: Math.max(10, Math.round(line.height)),
+        fontFamily: line.fontFamily,
         fontBold,
         fontItalic,
         color: document.getElementById('fontColor').value
       });
       selectedId = newId;
-      document.getElementById('fontSize').value = Math.max(10, Math.round(fontHeight));
+      document.getElementById('fontSize').value = Math.max(10, Math.round(line.height));
       box.remove();
       renderOverlay();
       setTimeout(() => {
