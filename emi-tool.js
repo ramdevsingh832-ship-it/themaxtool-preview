@@ -153,3 +153,35 @@
   form.addEventListener('submit',calculate);
   document.getElementById('rdReset').addEventListener('click',reset);
 })();
+
+/* In-hand salary calculator: gross pay less user-entered combined deductions. */
+(() => {
+  'use strict';
+  const form=document.getElementById('salaryForm');
+  if(!form)return;
+  const grossInput=document.getElementById('salaryGross');
+  const deductionsInput=document.getElementById('salaryDeductions');
+  const errorBox=document.getElementById('salaryError');
+  const output=document.getElementById('salaryOutput');
+  const placeholder=document.getElementById('salaryPlaceholder');
+  const money=new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:2});
+  function fail(message){errorBox.textContent=message;errorBox.hidden=false;output.hidden=true;placeholder.hidden=true;}
+  form.addEventListener('submit',event=>{
+    event.preventDefault();errorBox.hidden=true;
+    const rawGross=grossInput.value.trim(),rawDeductions=deductionsInput.value.trim();
+    if(!rawGross||!rawDeductions){fail('Please fill in both fields.');return;}
+    const gross=Number(rawGross),deductions=Number(rawDeductions);
+    if(!Number.isFinite(gross)||!Number.isFinite(deductions)){fail('Enter valid numeric values.');return;}
+    if(gross<=0){fail('Monthly gross salary must be greater than zero.');return;}
+    if(deductions<0){fail('Deductions cannot be negative.');return;}
+    const takeHome=Math.max(0,gross-deductions);
+    document.getElementById('salaryTakeHome').textContent=money.format(takeHome);
+    document.getElementById('salaryAnnualGross').textContent=money.format(gross*12);
+    document.getElementById('salaryAnnualTakeHome').textContent=money.format(takeHome*12);
+    document.getElementById('salaryMonthlyDeductions').textContent=money.format(deductions);
+    placeholder.hidden=true;output.hidden=false;
+  });
+  document.getElementById('salaryReset').addEventListener('click',()=>{
+    form.reset();errorBox.hidden=true;output.hidden=true;placeholder.hidden=false;
+  });
+})();
