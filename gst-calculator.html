@@ -237,7 +237,7 @@ $('calculate').addEventListener('click',()=>{
   :Number($('rate').value);
 
  if($('amount').value==='' || !Number.isFinite(amount) ||
- amount<=0 || !Number.isFinite(rate) || rate<0 || rate>100){
+ amount<=0 || ($('rate').value==='custom' && $('customRate').value.trim()==='') || !Number.isFinite(rate) || rate<0 || rate>100){
   alert('Please enter an amount greater than zero and a valid GST rate (0–100%).');
   return;
  }
