@@ -31,12 +31,13 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
 }
 </script>
+<link rel="stylesheet" href="./emi-tool.css">
 </head>
 <body>
 <header><div class="wrap"><a href="./">TheMaxTool</a><span style="float:right"><a href="./#tools">All Tools</a></span></div></header>
 <main class="wrap">
 <section class="hero"><p style="color:#4f46e5;font-weight:bold">FREE ONLINE TOOL</p><h1>Color Picker</h1><p class="muted">Pick and copy colour values with a simple browser-based workflow.</p></section>
-<section class="panel"><h2>Open Color Picker</h2><p>Use the interactive Color Picker on TheMaxTool. The tool opens in the main workspace and is designed for mobile and desktop browsers.</p><a class="primary" href="./?tool=color#tools">Open Color Picker →</a><p class="muted">If it does not open automatically, find Color Picker in the tool list on the homepage.</p></section>
+<section class="panel emi-tool"><h2>Color Picker</h2><p class="emi-intro">Use this tool directly in your browser.</p><div class="emi-layout"><form class="emi-inputs" id="colorForm"><label class="emi-field">Choose a color<input id="colorValue" type="color" value="#5548d9"></label><label class="emi-field">HEX value<input id="colorHex" value="#5548D9" readonly></label><div class="emi-actions"><button class="emi-calculate" type="button" id="colorCopy">Copy HEX</button></div></form><div class="emi-results"><h3>Result</h3><div id="colorSwatch" style="height:110px;border-radius:12px;background:#5548d9;border:1px solid #ddd"></div><p class="emi-disclaimer">HEX color code updates as you select a color.</p></div></div></section>
 <article>
 <h2>About Color Picker</h2>
 <p>A colour value describes a colour in a format that design and development software can understand. A colour picker lets you select a shade visually and copy its code for use in a website, presentation, illustration or user interface. TheMaxTool Color Picker is intended to make this everyday task easier without requiring a separate desktop design application.</p>
@@ -67,4 +68,5 @@
 </main>
 <footer><div class="wrap">© <span id="year"></span> TheMaxTool | <a href="./privacy.html">Privacy</a> | <a href="./terms.html">Terms</a> | <a href="./contact.html">Contact</a></div><nav class="category-footer" aria-label="Tool categories" style="display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #e5e7eb"><a href="./pdf-tools-guide.html">PDF Tools</a><a href="./image-resize-and-format-guide.html">Image Tools</a><a href="./gst-calculator-guide.html">Finance Tools</a><a href="./json-base64-url-guide.html">Developer Tools</a></nav></footer>
 <script>document.getElementById('year').textContent=new Date().getFullYear()</script>
+<script src="./emi-tool.js" defer></script>
 </body></html>
