@@ -30,6 +30,54 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "INR" }
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is Base64 a type of encryption?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. It is an encoding scheme. It does not require a secret key and should never be used to hide passwords or confidential information."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is Base64 output longer?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It maps groups of binary bits into a text alphabet, so the encoded representation is typically about one-third larger than the original bytes, plus any padding."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Can Base64 handle Hindi text?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, when the text is encoded and decoded using a compatible character encoding such as UTF-8."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does decoding fail?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The input may contain invalid characters, missing or incorrect padding, or may not be a Base64 value in the expected format."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Should I encode API keys before sharing them?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Base64 does not protect secrets. Use an appropriate secret-management method and never publish access tokens or passwords."
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <header><div class="wrap"><a href="./">TheMaxTool</a><span style="float:right"><a href="./#tools">All Tools</a></span></div></header>
